@@ -19,3 +19,16 @@ python3 zv3.py ausgabe.wav "Text" 1.0 16 prompt_A.wav prompt_A.txt
 ```
 Parameter: Tempo (1.0 = natürlich, 0.9 = langsamer), Rechenschritte (16).
 `assemble.py <ordner>` setzt die Sätze p1..p5 mit natürlichen Pausen zusammen.
+
+## Beste Einstellung (Runde 9)
+
+- Modell: zipvoice-distill, guidance_scale 3.0, 8 Schritte (vorher fälschlich 1.0)
+- Prompt: `prompt_C` (9 s, "Last week, a construction worker ...")
+- Ganzer Text in einem Durchgang, natürliches Tempo (keine Zeitfenster)
+- Klang-EQ zur Referenz: highpass 60 Hz, bass +5 dB @110 Hz, +2,5 dB @3,5 kHz, treble +6 dB @6 kHz
+- Lautheit zweistufig linear auf -19,4 LUFS
+- Ähnlichkeit (wespeaker resnet34, `sim.py`): 0,93; echte Ausschnitte der Referenz: 0,86 bis 0,93
+
+```
+python3 -c "import zvlib; zvlib.gen('out.wav','TEXT','distill',3.0,8,'stimme_klon/prompt_C')"
+```

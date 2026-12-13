@@ -95,3 +95,7 @@ Stimme aus Resuls Referenz "Stimme.mp3" (Rechte laut Resul vorhanden), Musik off
 | Referenz | | 150 Hz (105-247) | 479 Hz | -12,6 dB | | |
 
 Text per Whisper small vollständig erkannt. Timing: Satzstarts nah an V2, Sätze in natürlicher Länge, dadurch ca. 0,5 s länger; letztes Bild wird ca. 0,6 s gehalten.
+
+## Runde 9: Klon verbessert (Ordner runde9)
+
+Ähnlichkeit zur Referenzstimme 0,93 (vorher A 0,78, B 0,81). Ganzer Text in einem Zug, natürliches Tempo, Sprache 0,82 bis 16,05 s, Bild unverändert 18,85 s. F0 149 Hz (Referenz 150). -19,4 LUFS, True Peak -3,7 dBTP, kein Clipping, Text per Whisper korrekt. Einstellungen in stimme_klon/README.md.
