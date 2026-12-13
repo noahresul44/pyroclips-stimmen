@@ -99,3 +99,7 @@ Text per Whisper small vollständig erkannt. Timing: Satzstarts nah an V2, Sätz
 ## Runde 9: Klon verbessert (Ordner runde9)
 
 Ähnlichkeit zur Referenzstimme 0,93 (vorher A 0,78, B 0,81). Ganzer Text in einem Zug, natürliches Tempo, Sprache 0,82 bis 16,05 s, Bild unverändert 18,85 s. F0 149 Hz (Referenz 150). -19,4 LUFS, True Peak -3,7 dBTP, kein Clipping, Text per Whisper korrekt. Einstellungen in stimme_klon/README.md.
+
+## Runde 10: Klon mit Pausen wie die Referenz (Ordner runde10)
+
+Gleiche Aufnahme wie Runde 9 (beste von 9 Takes), aber Satzpausen auf Referenzniveau verlängert: nach Satzenden +0,24 bis +0,35 s. Pausen > 150 ms: Referenz 6,0 pro 10 s, Median 0,34 s; Runde 10: 5,2 pro 10 s, Median 0,36 s (Runde 9: Median 0,18 s). Sprache 0,82 bis 18,14 s, Bild unverändert. Ähnlichkeit ohne Pausen gemessen 0,92 (wie Runde 9). -19,4 LUFS, True Peak -3,3 dBTP, Text per Whisper korrekt.
