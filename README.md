@@ -42,3 +42,18 @@ Feedback Resul: Skript 2 V2 ist gut, die Stimme soll höher. Grundlage ist die O
 | `skript2_V2_original_H1_plus2.mp4` | +2 Halbtöne | 131 Hz | 1,03 |
 | `skript2_V2_original_H2_plus3.mp4` | +3 Halbtöne | 139 Hz | 1,05 |
 | `skript2_V2_original_H3_plus4.mp4` | +4 Halbtöne | 147 Hz | 1,07 |
+
+## Runde 5: Neue Referenz (Zielwerte von ChatGPT)
+
+Neue Referenz `v26044gc0000dc1l1b7og65us58g66u0 2.mp4` liegt Claude Code nicht vor. Gearbeitet wurde vorläufig mit den von ChatGPT gemessenen Zielwerten: F0-Median 149,6 Hz (103 bis 247 Hz), spektraler Schwerpunkt ca. 501 Hz, Energieverhältnis 1–4 kHz zu 0,1–1 kHz ca. −12,8 dB. Messung hier nach gleicher Methode (Praat 65–400 Hz, 10 ms, STFT 16 kHz, stimmhafte laute Frames); Kontrollwerte stimmen mit ChatGPT überein (Fenrir 134 Hz/515 Hz, Eric 155 Hz/307 Hz).
+
+A bis D basieren auf der Original-Aufnahme V2 (Betonung, Pausen, Tempo 1:1). Präsenz-EQ: Hochpass 80 Hz, −2 dB @ 180 Hz, +5,5 dB breit @ 2,2 kHz (2 Oktaven Breite). Lautheit ca. −19,4 LUFS.
+
+| Datei (`runde5/`) | Einstellung | F0 Median | Schwerpunkt | 1–4k/0,1–1k |
+| --- | --- | --- | --- | --- |
+| `skript2_V2_R5_A_H3_start.mp4` | H3 aus Runde 4 (+4 Halbtöne, Formant 1,07), unverändert | 146 Hz | 426 Hz | −18,4 dB |
+| `skript2_V2_R5_B_H3_praesent.mp4` | H3 + Präsenz-EQ | 146 Hz | 520 Hz | −13,3 dB |
+| `skript2_V2_R5_C_tiefer_praesent.mp4` | +3,5 Halbtöne, Formant 1,06, Präsenz-EQ | 142 Hz | 519 Hz | −13,4 dB |
+| `skript2_V2_R5_D_hoeher_praesent.mp4` | +4,5 Halbtöne, Formant 1,08, Präsenz-EQ | 150 Hz | 525 Hz | −13,1 dB |
+| `skript2_V2_R5_E_eric_alternative.mp4` | Kokoro am_eric (V2-Timing), Hochpass 80 Hz, −2 dB @ 180 Hz, −1,5 dB @ 2,2 kHz | 155 Hz | 342 Hz | −12,9 dB |
+| Referenz (Werte ChatGPT) | – | 150 Hz | 501 Hz | −12,8 dB |
