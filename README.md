@@ -32,3 +32,13 @@ Ziel: Fenrir als erster Kandidat, etwas heller, präsenter, natürlich und leben
 | `skript2_V2_V_adam_vergleich.mp4` | Kokoro am_adam, unverändert | 117 Hz | 2377 Hz | 4,4 % |
 
 Messwerte sind nur technische Orientierung, keine Hörfreigabe.
+
+## Runde 4: Original V2, Stimme höher
+
+Feedback Resul: Skript 2 V2 ist gut, die Stimme soll höher. Grundlage ist die Original-Aufnahme V2 (Betonung, Pausen, Tempo, Text und Bild 1:1 unverändert). Nur Tonhöhe und Klangfarbe wurden angehoben (Praat „Change gender“, Tonhöhenverlauf und Dauer erhalten). Original: F0 Median 117 Hz. Lautheit ca. −19,4 LUFS.
+
+| Datei (`runde4/`) | Tonhöhe | F0 Median | Formant-Faktor |
+| --- | --- | --- | --- |
+| `skript2_V2_original_H1_plus2.mp4` | +2 Halbtöne | 131 Hz | 1,03 |
+| `skript2_V2_original_H2_plus3.mp4` | +3 Halbtöne | 139 Hz | 1,05 |
+| `skript2_V2_original_H3_plus4.mp4` | +4 Halbtöne | 147 Hz | 1,07 |
