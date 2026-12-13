@@ -83,3 +83,15 @@ Timing wie Runde 6 (erster Satz 0,60 bis 3,10 s, "Have" per Phonem betont). Skri
 | C2_neue_grundstimme | am_adam 0,7 + am_liam 0,3 | 152 Hz, Formant 1,05 | HP 80, +1,5 dB 200 Hz, -1,5 dB 1,2 kHz, -2,5 dB 5 kHz | 151 (121-200) | 487 Hz | -10,7 dB | 1,5 % | -19,2 |
 
 True Peak -1,5 dBTP, kein Clipping, Whisper small erkennt den Text vollständig korrekt.
+
+## Runde 8: geklonte Erzählerstimme (Ordner runde8, Stimme in stimme_klon)
+
+Stimme aus Resuls Referenz "Stimme.mp3" (Rechte laut Resul vorhanden), Musik offline entfernt, ZipVoice (offline, kostenlos). Ganze Sätze in natürlichem Tempo, keine Pitch-/Formant-Verschiebung, kein EQ außer Hochpass 70 Hz.
+
+| Datei | Prompt | F0 Median | Schwerpunkt | 1-4k/0,1-1k | LUFS | Länge |
+|---|---|---|---|---|---|---|
+| A_klon_ruhig | prompt_A | 135 Hz (105-181) | 439 Hz | -11,2 dB | -19,4 | 19,44 s |
+| B_klon_lebendig | prompt_B | 159 Hz (115-225) | 554 Hz | -11,3 dB | -19,2 | 19,34 s |
+| Referenz | | 150 Hz (105-247) | 479 Hz | -12,6 dB | | |
+
+Text per Whisper small vollständig erkannt. Timing: Satzstarts nah an V2, Sätze in natürlicher Länge, dadurch ca. 0,5 s länger; letztes Bild wird ca. 0,6 s gehalten.
