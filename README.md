@@ -103,3 +103,17 @@ Text per Whisper small vollständig erkannt. Timing: Satzstarts nah an V2, Sätz
 ## Runde 10: Klon mit Pausen wie die Referenz (Ordner runde10)
 
 Gleiche Aufnahme wie Runde 9 (beste von 9 Takes), aber Satzpausen auf Referenzniveau verlängert: nach Satzenden +0,24 bis +0,35 s. Pausen > 150 ms: Referenz 6,0 pro 10 s, Median 0,34 s; Runde 10: 5,2 pro 10 s, Median 0,36 s (Runde 9: Median 0,18 s). Sprache 0,82 bis 18,14 s, Bild unverändert. Ähnlichkeit ohne Pausen gemessen 0,92 (wie Runde 9). -19,4 LUFS, True Peak -3,3 dBTP, Text per Whisper korrekt.
+
+## Runde 11: Abhacken behoben, Frage-Betonung bei "lives" (Ordner runde11)
+
+Analyse von Runde 10:
+- Abhacken: harte Pegelabbrüche (> 25 dB in 5 ms) an Wortenden, im Klon 4,6 pro 10 s, in der Referenz 0. Teils vom Modell (Once, silence, seven, fence), teils durch meine Pausen-Schnitte (z. B. Ende von "lives").
+- "lives": Satzmelodie fiel am Ende (Aussage, ASR "Nobody lives."), im Original V2 steigt sie als neugierige Frage an.
+
+Lösung:
+- `ausklang.py`: natürlicher Ausklang (60 ms) an harten Wortenden, bei Zischlauten mit spektral passendem Rauschen. Harte Abbrüche jetzt 0.
+- `pausen.py`: Pausen nur am leisesten Punkt kurz vor dem nächsten Wort, mit 30-ms-Blenden.
+- Satz 1 aus 12 Takes gewählt: Take mit steigender Frage-Melodie (147 auf 191 Hz bei "lives").
+- EQ etwas weniger hell (+1,5 dB @3,5 kHz, treble +3 dB).
+
+Ergebnis: Ähnlichkeit 0,91, F0 148 Hz, -19,4 LUFS, True Peak -2,9 dBTP, kein Clipping, Text per Whisper korrekt. Sprache 0,82 bis 18,23 s, Bild unverändert.
