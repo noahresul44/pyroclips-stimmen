@@ -70,3 +70,16 @@ Offline, kostenlos: Kokoro TTS (Stimmen-Mischung) + Praat "Change gender" + EQ, 
 | D_kontrolle | unverändert R5_D_hoeher_praesent | 150 Hz | 525 Hz | -13,1 dB |
 
 Abweichung: erster Satz startet bei 0,60 s statt 0,87 s und endet bei 3,10 s (vorher 2,96 s), damit "Have you ever" nicht zu stark gestaucht wird. Rest des Timings wie V2.
+
+## Runde 7 (C natürlicher und wärmer + neue Grundstimme)
+
+Kontrollen: runde6/skript2_V2_R6_C_jugendlich_lebendig.mp4 und runde6/skript2_V2_R6_D_kontrolle.mp4 (nicht erneut hochgeladen).
+Timing wie Runde 6 (erster Satz 0,60 bis 3,10 s, "Have" per Phonem betont). Skripte: runde7/gen4.py (Kokoro, V2-Timing) und runde7/r6.py (Praat Change gender + EQ + loudnorm).
+
+| Datei | Basis | Praat | EQ | F0 Median (10-90 %) | Schwerpunkt | 1-4k/0,1-1k | 5-10 kHz Anteil | LUFS |
+|---|---|---|---|---|---|---|---|---|
+| R6 C (Kontrolle) | am_puck 0,7 + am_echo 0,3 | 162 Hz, Formant 1,11 | Präsenz +3 dB | 159 (126-234) | 523 Hz | -10,6 dB | 3,1 % | -19,6 |
+| C1_waermer_natuerlicher | am_puck 0,7 + am_echo 0,3 | 152 Hz, Formant 1,04 | HP 80, +1 dB 250 Hz, +3,5 dB 2,2 kHz, -1,5 dB 5,5 kHz | 150 (118-221) | 411 Hz | -12,4 dB | 2,0 % | -19,6 |
+| C2_neue_grundstimme | am_adam 0,7 + am_liam 0,3 | 152 Hz, Formant 1,05 | HP 80, +1,5 dB 200 Hz, -1,5 dB 1,2 kHz, -2,5 dB 5 kHz | 151 (121-200) | 487 Hz | -10,7 dB | 1,5 % | -19,2 |
+
+True Peak -1,5 dBTP, kein Clipping, Whisper small erkennt den Text vollständig korrekt.
