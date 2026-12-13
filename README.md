@@ -57,3 +57,16 @@ A bis D basieren auf der Original-Aufnahme V2 (Betonung, Pausen, Tempo 1:1). Pr�
 | `skript2_V2_R5_D_hoeher_praesent.mp4` | +4,5 Halbtöne, Formant 1,08, Präsenz-EQ | 150 Hz | 525 Hz | −13,1 dB |
 | `skript2_V2_R5_E_eric_alternative.mp4` | Kokoro am_eric (V2-Timing), Hochpass 80 Hz, −2 dB @ 180 Hz, −1,5 dB @ 2,2 kHz | 155 Hz | 342 Hz | −12,9 dB |
 | Referenz (Werte ChatGPT) | – | 150 Hz | 501 Hz | −12,8 dB |
+
+## Runde 6 (drei klar unterschiedliche Stimmcharaktere + D als Kontrolle)
+
+Offline, kostenlos: Kokoro TTS (Stimmen-Mischung) + Praat "Change gender" + EQ, Lautheit -19,4 bis -19,6 LUFS, True Peak -1,5 dBTP. Text per Whisper small komplett korrekt erkannt, inkl. "Have you ever" (Betonung auf "Have" per Phonem gesetzt).
+
+| Datei | Basis | F0 Median | Schwerpunkt | 1-4k/0,1-1k |
+|---|---|---|---|---|
+| A_hell_klar | am_liam 70 % + am_eric 30 %, Formant 1,06 | 148 Hz | 566 Hz | -7,7 dB |
+| B_warm_resonant | am_michael 60 % + am_onyx 40 %, Formant 0,97 | 126 Hz | 327 Hz | -16,5 dB |
+| C_jugendlich_lebendig | am_puck 70 % + am_echo 30 %, Formant 1,11 | 159 Hz | 523 Hz | -10,6 dB |
+| D_kontrolle | unverändert R5_D_hoeher_praesent | 150 Hz | 525 Hz | -13,1 dB |
+
+Abweichung: erster Satz startet bei 0,60 s statt 0,87 s und endet bei 3,10 s (vorher 2,96 s), damit "Have you ever" nicht zu stark gestaucht wird. Rest des Timings wie V2.
