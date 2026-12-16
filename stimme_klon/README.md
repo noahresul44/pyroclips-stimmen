@@ -32,3 +32,8 @@ Parameter: Tempo (1.0 = natürlich, 0.9 = langsamer), Rechenschritte (16).
 ```
 python3 -c "import zvlib; zvlib.gen('out.wav','TEXT','distill',3.0,8,'stimme_klon/prompt_C')"
 ```
+
+## Standard ab 16.12.2026 (von Resul freigegeben)
+- Vorlage: `prompt_H` (Referenz 72,30 bis 80,33 s). Klarer und weniger heiser als prompt_C (HNR ca. 8,9 statt 7,4 dB), gleiche Ähnlichkeit.
+- Master: `master.sh in out laut -14` = Hochpass 70 Hz, +2 dB bei 160 Hz, Höhen -2,5 dB ab 4 kHz, sanfter Kompressor (-22 dB, 3:1), -14 LUFS, True Peak -1 dBTP.
+- Vergleich: texte/klarer_test (1 vorher, 2 nachher; Resul: "2 besser").
