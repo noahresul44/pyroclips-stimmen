@@ -7,3 +7,8 @@ Stimme: Klon mit Prompt H, ein geprüfter Take pro Satz, Betonung Stufe 2 (`stim
 - 0 harte Abbrüche, alle Wörter per Spracherkennung vorhanden
 - Textanpassung nur bei Satzzeichen: "giggled. And everything", "It means: Again!"
 - Nur gemessen, nicht angehört
+
+## Version "klar" (superkraefte_klar.mp3)
+Gleiche Takes, aber per WORLD-Neusynthese (`stimme_klon/klar.py`, Melodie 1.7, Hauch 0.2) weniger heiser und stärker betont.
+- Klarheit (CPPS) 4,5 dB statt 3,8 dB, Melodie 6,0 statt 4,9 Halbtöne, Ähnlichkeit 0,81 statt 0,75
+- −14,9 LUFS, Spitze −1,5 dBFS, 0 harte Abbrüche
