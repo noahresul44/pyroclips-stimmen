@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""Stimme B ("Ethan") sprechen: ganze Abschnitte am Stueck, letztes Wort per Fueller-Trick geschuetzt,
+pro Abschnitt bester Take nach Klarheit (CPPS) + Aehnlichkeit, Wortpruefung per Whisper, natuerlicher Ausklang abgehackter Wortenden (tailfix),
+Zusammensetzen mit Pausen, Studio-Kette. Aufruf (im Ordner mit m/ zv/ spk/ rnn/ und stimme_ethan/):
+  python3 stimme_ethan/ethan_tts.py texte.py ausgabe_ordner [N_gute=2] [NMAX=6]
+texte.py enthaelt C=[("Satz. Satz.", pause_danach_s), ...]
+"""
+import sys, os, re, json, difflib, subprocess, shutil, runpy
+import numpy as np, soundfile as sf, sherpa_onnx as s, parselmouth
+from parselmouth.praat import call
+from kokoro_onnx import Kokoro
+D=os.path.dirname(os.path.abspath(__file__))
+C=runpy.run_path(sys.argv[1])['C']; OUT=sys.argv[2]; N=int(sys.argv[3]) if len(sys.argv)>3 else 2; NMAX=int(sys.argv[4]) if len(sys.argv)>4 else 6
+os.makedirs(OUT+'/takes',exist_ok=True)
+MODEL=os.environ.get('MODEL','full')  # full = klarer (Standard), distill = 4x schneller
+ZV='zv/sherpa-onnx-zipvoice-zh-en-emilia/' if MODEL=='full' else 'zv/sherpa-onnx-zipvoice-distill-zh-en-emilia/'
+GS,STEPS=(1.0,24) if MODEL=='full' else (3.0,16)
+sys.path.insert(0,D); import tailfix, strict
+K=Kokoro('m/kokoro-v1.0.onnx','m/voices-v1.0.bin')
+VOC={l.split('\t')[0] for l in open(ZV+'tokens.txt',encoding='utf8').read().split('\n') if '\t' in l}
+TTS=s.OfflineTts(s.OfflineTtsConfig(model=s.OfflineTtsModelConfig(zipvoice=s.OfflineTtsZipvoiceModelConfig(tokens=ZV+'tokens.txt',encoder=ZV+'text_encoder.onnx',decoder=ZV+'fm_decoder.onnx',vocoder='zv/vocos_24khz.onnx',guidance_scale=GS),num_threads=4)))
+P,PSR=sf.read(D+'/prompt_Bc.wav',dtype='float32'); PT=open(D+'/prompt_Bc.txt').read().strip()
+def ph(t): return K.tokenizer.phonemize(t,'en-us').replace('ɔnðə','ɔn ðə')
+def tok(x): return [c for c in x if c in VOC]
+FILL=' And so.'
+def db5(a,sr):
+    fr=int(.005*sr); return fr,20*np.log10(np.array([np.sqrt((a[i:i+fr]**2).mean()) for i in range(0,len(a)-fr,fr)])+1e-7)
+def cut_before_filler(a,sr=24000):
+    fr,db=db5(a,sr); sil=db<-60; gaps=[]; i=0
+    while i<len(sil):
+        if sil[i]:
+            j=i
+            while j<len(sil) and sil[j]: j+=1
+            if (j-i)*fr/sr>=0.03: gaps.append((i,j))
+            i=j
+        else: i+=1
+    gaps=[g for g in gaps if g[0]*fr/sr>0.5 and g[1]<len(sil)]
+    if not gaps: return None
+    i,j=gaps[-1]; rest=len(a)/sr-j*fr/sr
+    if rest>1.2 or rest<0.3: return None
+    return a[:i*fr+min(int(.03*sr),(j-i)*fr//2)]
+def gen(text):
+    c=s.GenerationConfig(); c.reference_audio=P.tolist(); c.reference_sample_rate=PSR; c.reference_text=PT; c.speed=1.0; c.num_steps=STEPS
+    c.tokens=[tok(ph(PT)),tok(ph(text)+' . . . '+ph(FILL.strip()))]
+    return cut_before_filler(np.array(TTS.generate(text+FILL,c).samples,dtype=np.float32))
+# Whisper
+W='m/sherpa-onnx-whisper-small/'; import glob
+ASR=s.OfflineRecognizer.from_whisper(encoder=glob.glob(W+'*encoder.int8.onnx')[0],decoder=glob.glob(W+'*decoder.int8.onnx')[0],tokens=glob.glob(W+'*tokens.txt')[0],language='en',task='transcribe')
+def to16(a,sr):
+    sf.write('_e16.wav',a,sr); subprocess.run(['ffmpeg','-v','error','-y','-i','_e16.wav','-ac','1','-ar','16000','_e16b.wav'],check=True); return sf.read('_e16b.wav',dtype='float32')[0]
+def asr(a,sr):
+    b=to16(np.concatenate([np.zeros(int(.5*sr),np.float32),a,np.zeros(int(1.5*sr),np.float32)]),sr)
+    st=ASR.create_stream(); st.accept_waveform(16000,b); ASR.decode_stream(st); return st.result.text.strip()
+NUM={'98':'ninety eight','99':'ninety nine','100':'one hundred','8':'eight','4':'four','12':'twelve','300':'three hundred','1':'one','2':'two','3':'three'}
+def words(t):
+    w=[]
+    for x in re.findall(r"[a-z0-9]+",t.lower().replace('-',' ').replace("'",'').replace('’','')): w+=NUM.get(x,x).split()
+    return w
+# Sprecher-Aehnlichkeit zu Ethan
+EX=s.SpeakerEmbeddingExtractor(s.SpeakerEmbeddingExtractorConfig(model='spk/wespeaker_en_voxceleb_resnet34.onnx',num_threads=4))
+def emb(a16):
+    st=EX.create_stream(); st.accept_waveform(16000,a16); st.input_finished(); e=np.array(EX.compute(st)); return e/np.linalg.norm(e)
+_ra,_rs=sf.read(D+'/ethan_isoliert.flac',dtype='float32'); _r=to16(_ra if _ra.ndim==1 else _ra.mean(1),_rs)
+REF=np.mean([emb(_r[int(t*16000):int((t+8)*16000)]) for t in range(10,115,8)],axis=0); REF/=np.linalg.norm(REF)
+def sim(a,sr):
+    b=to16(a,sr); F=160; keep=[b[i:i+F] for i in range(0,len(b)-F,F) if 20*np.log10(np.sqrt((b[i:i+F]**2).mean())+1e-7)>-45]
+    return float(emb(np.concatenate(keep))@REF)
+def cpps(a,sr):
+    pc=call(parselmouth.Sound(a.astype(float),sr),'To PowerCepstrogram',60,0.002,5000,50)
+    return call(pc,'Get CPPS',False,0.01,0.001,60,330,0.05,'Parabolic',0.001,0,'Exponential decay','Robust')
+def check(a,sr,text):
+    fr,db=db5(a,sr); nz=np.where(db>-60)[0]; air=len(a)/sr-(nz[-1]+1)*fr/sr; endlvl=db[-3:].max()
+    t=asr(a,sr); e,g=words(text),words(t)
+    missing=[x for x in e if x not in g]; m=difflib.SequenceMatcher(None,''.join(e),''.join(g)).ratio()
+    sm_,smiss,_=strict.score_a(a,sr,text)   # strenger Erkenner: verschluckte Woerter/Endungen
+    missing+=smiss
+    good=sm_>=0.99 and not missing and endlvl<=-55 and air>=0.02 and m>=0.9 and len(''.join(g))<=len(''.join(e))+3
+    return good,t,missing,m
+def softfix(a,sr):
+    fr,db=db5(a,sr)
+    for j in np.where(((db[1:]-db[:-1])<-25)&(db[:-1]>-45))[0]:
+        e=(j+1)*fr; s0=e-int(.025*sr); a[s0:e]*=np.linspace(1,0,e-s0)**1.5
+    return a
+def trim(a,sr=24000):
+    # bis -75 dB behalten (nach der Lautheits-Anhebung waere ein Schnitt bei -60 dB als Abbruch hoerbar), weich ausblenden
+    fr,db=db5(a,sr); nz=np.where(db>-75)[0]; b=a[max(0,nz[0]*fr-int(.01*sr)):min(len(a),(nz[-1]+1)*fr+int(.03*sr))].copy()
+    n=int(.02*sr); b[-n:]*=np.cos(np.linspace(0,np.pi/2,n))**2; return b
+LOG=OUT+'/takes/log.json'; L=json.load(open(LOG)) if os.path.exists(LOG) else {}
+best={}
+for i,(text,gap) in enumerate(C):
+    good=[]
+    for k in range(NMAX):
+        p=f'{OUT}/takes/c{i:02d}_{k}.wav'
+        if p not in L:
+            a=gen(text)
+            if a is None: L[p]={'ok':False,'why':'kein Schnitt'}; json.dump(L,open(LOG,'w'),indent=0); print(i,k,'kein Schnitt',flush=True); continue
+            sf.write(p,a,24000); g,t,miss,m=check(a,24000,text); cp=float(cpps(a,24000)); sm=sim(a,24000)
+            L[p]=dict(ok=bool(g),cpps=cp,sim=sm,score=2*cp+12*sm,asr=t,fehlt=miss); json.dump(L,open(LOG,'w'),indent=0)
+            print(i,k,'OK' if g else '--',f'cpps{cp:.2f} sim{sm:.3f}',miss,t,flush=True)
+        if L[p].get('ok'): good.append(p)
+        if len(good)>=N: break
+    if not good: print(i,'KEIN guter Take: Text pruefen oder NMAX erhoehen'); sys.exit(1)
+    best[i]=max(good,key=lambda q:L[q]['score']); print(i,'->',best[i],flush=True)
+z=lambda x: np.zeros(int(x*24000),np.float32); parts=[z(.3)]; t=.3; marks=[]
+for i,(text,gap) in enumerate(C):
+    a=trim(tailfix.fix(sf.read(best[i],dtype='float32')[0],24000)); marks.append(f'{t:7.2f}s  {text}'); parts+=[a,z(gap)]; t+=len(a)/24000+gap
+y=np.concatenate(parts+[z(.2)]); sf.write(OUT+'/roh.wav',y,24000); open(OUT+'/zeiten.txt','w').write('\n'.join(marks))
+subprocess.run(['bash',D+'/studio.sh',OUT+'/roh.wav',OUT+'/final.wav'],check=True)
+f,sr=sf.read(OUT+'/final.wav',dtype='float32'); f=tailfix.fix(tailfix.fix(f,sr),sr,lvl=-45,drop=18,mingap=0.07); sf.write(OUT+'/final.wav',f,sr)  # Restkanten nach der Kette
+subprocess.run(['ffmpeg','-v','error','-y','-i',OUT+'/final.wav','-c:a','libmp3lame','-b:a','256k',OUT+'/final.mp3'],check=True)
+_,rep=tailfix.fix(f,sr,report=True)
+print('Dauer %.1f s, abgehackte Wortenden %d, Clipping %d'%(len(f)/sr,len(rep),int((np.abs(f)>=0.999).sum())))

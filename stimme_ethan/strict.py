@@ -1,0 +1,23 @@
+# Strenge Aussprache-Pruefung mit kleinem LibriSpeech-Erkenner (raet weniger, hoert verschluckte Endungen)
+import os, sherpa_onnx as s, numpy as np, subprocess, re, difflib, sys
+D='m/sherpa-onnx-zipformer-small-en-2023-06-26/'
+_r=s.OfflineRecognizer.from_transducer(encoder=D+'encoder-epoch-99-avg-1.onnx',decoder=D+'decoder-epoch-99-avg-1.onnx',joiner=D+'joiner-epoch-99-avg-1.onnx',tokens=D+'tokens.txt',num_threads=4,decoding_method='modified_beam_search')
+def load(p):
+    return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'-ac','1','-ar','16000','-f','f32le','-'],capture_output=True).stdout,np.float32)
+def words(t): return re.sub(r"[^a-z ]"," ",t.lower().replace("'","")).split()
+def rec(a):
+    st=_r.create_stream(); st.accept_waveform(16000,np.concatenate([np.zeros(4000,np.float32),a,np.zeros(8000,np.float32)])); _r.decode_stream(st); return st.result.text
+def score(p,text):
+    h=rec(load(p)); w=words(text); hw=words(h)
+    sm=difflib.SequenceMatcher(None,w,hw); miss=[]
+    for op,i1,i2,j1,j2 in sm.get_opcodes():
+        if op!='equal': miss.append(' '.join(w[i1:i2])+'>'+' '.join(hw[j1:j2]))
+    m=sum(b.size for b in sm.get_matching_blocks())/len(w)
+    return m,miss,h
+def score_a(a,sr,text):
+    import tempfile, soundfile as sf
+    f=tempfile.NamedTemporaryFile(suffix='.wav',delete=False).name; sf.write(f,a,sr); r=score(f,text); os.unlink(f); return r
+if __name__=='__main__':
+    t=sys.argv[1]
+    for p in sys.argv[2:]:
+        m,miss,h=score(p,t); print(f'{p:28s} {m:.2f} {miss}')
