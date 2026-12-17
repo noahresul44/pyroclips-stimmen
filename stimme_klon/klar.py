@@ -1,6 +1,7 @@
 # klar.py in out k r [gain_db]: WORLD-Neusynthese. k = Melodie-Spreizung, r = Rest-Hauchanteil (0..1, kleiner = klarer)
 import sys, numpy as np, soundfile as sf, pyworld as pw
 inp,out=sys.argv[1],sys.argv[2]; k=float(sys.argv[3]); r=float(sys.argv[4]); G=float(sys.argv[5]) if len(sys.argv)>5 else 3.0
+DOWN=float(sys.argv[6]) if len(sys.argv)>6 else 0.8; FLOOR=float(sys.argv[7]) if len(sys.argv)>7 else 108
 x,sr=sf.read(inp,dtype='float64')
 fp=5.0
 f0,t=pw.harvest(x,sr,f0_floor=70,f0_ceil=350,frame_period=fp)
@@ -11,8 +12,26 @@ idx=np.where(v)[0]; ref=np.zeros_like(st)
 for i in idx:
     w=idx[(idx>i-250)&(idx<i+250)]; ref[i]=np.median(st[w])
 gm=np.median(st[v])
-new=st.copy(); new[v]=gm+(ref[v]-gm)*(1+(k-1)*0.5)+(st[v]-ref[v])*k
-new[v]=np.clip(new[v],12*np.log2(75),12*np.log2(330))
+# Kontur glaetten (weniger Jitter = weniger rau), nur innerhalb stimmhafter Abschnitte
+def medfilt(x,n):
+    h=n//2; p=np.pad(x,h,mode='edge'); return np.array([np.median(p[i:i+n]) for i in range(len(x))])
+sm=st.copy(); i=0
+while i<len(v):
+    if v[i]:
+        j=i
+        while j<len(v) and v[j]: j+=1
+        if j-i>=5: sm[i:j]=np.convolve(medfilt(st[i:j],5),np.ones(3)/3,'same'); sm[i]=st[i]; sm[j-1]=st[j-1]
+        i=j
+    else: i+=1
+st=sm
+# nur nach oben spreizen (Akzente), nach unten nicht: tiefe Lagen klingen knarrig
+d=st-ref; up=d>0
+new=st.copy(); new[v]=ref[v]+np.where(up[v],d[v]*k,d[v]*DOWN)
+g=ref-gm; new[v]+=np.where(g[v]>0,g[v]*(k-1)*0.5,0)
+# weiche Untergrenze: alles unter FLOOR wird sanft angehoben
+fl=12*np.log2(FLOOR); K=3.0; lo=v&(new<fl+K)
+new[lo]=fl+K+(new[lo]-fl-K)*0.35
+new[v]=np.clip(new[v],fl,12*np.log2(330))
 f0n=np.where(v,2**(new/12),0)
 # Hauch reduzieren: in stimmhaften Frames Aperiodizitaet unter 6 kHz skalieren
 fr=np.linspace(0,sr/2,ap.shape[1]); low=fr<6000
