@@ -1,22 +1,22 @@
    0.30s  In my town, every shadow is an animal. Even the mayor's.
-   4.59s  He says his shadow is an eagle. It's a chicken.
-   7.72s  Grandpa's shadow is a turtle. It's still catching up from last Tuesday.
-  12.14s  The baker's shadow is a mouse. It's the only mouse allowed in the bakery.
-  16.50s  Mom's shadow is an owl. She always knows when you're lying.
-  20.07s  Dad's shadow is a bear. Every winter, it sleeps until March.
-  23.85s  And the mailman's shadow is a cat. Every dog in town is mad at him.
-  28.06s  My name is Noah, and I'm the only one in town with no shadow at all.
-  32.48s  The grown-ups said I was born on a cloudy day, so my shadow never found me.
-  37.34s  So I went looking for it.
-  39.15s  On day one, I stood in the sun all afternoon. I got a sunburn. Still nothing.
-  44.55s  On day two, the baker lent me his brightest lamp. His mouse ran away screaming. So did the baker.
-  51.03s  On day three, Grandpa took me up the tallest hill at sunset, when shadows are the longest.
-  56.28s  I climbed to the very top. I turned around.
-  59.41s  And there, stretched over the whole town, was a shadow. Mine.
-  63.32s  A whale.
-  64.47s  It was never missing. It was just too big to notice.
-  67.70s  Every summer, the whole town had been sitting in my shade.
-  70.83s  Now, on hot days, everybody comes to stand next to me.
-  73.86s  The mayor's chicken naps on its tail. Grandpa's turtle finally caught up.
-  78.27s  And when I wave, my whale waves back.
-  80.63s  Grandpa says it's the coolest shadow in town.
+   4.30s  He says his shadow is an eagle. It's a chicken.
+   7.44s  Grandpa's shadow is a turtle. It's still catching up from last Tuesday.
+  11.86s  The baker's shadow is a mouse. It's the only mouse allowed in the bakery.
+  16.21s  Mom's shadow is an owl. She always knows when you're lying.
+  19.79s  Dad's shadow is a bear. Every winter, it sleeps until March.
+  23.56s  And the mailman's shadow is a cat. Every dog in town is mad at him.
+  27.77s  My name is Noah, and I'm the only one in town with no shadow at all.
+  32.20s  The grown-ups said I was born on a cloudy day, so my shadow never found me.
+  37.05s  So I went looking for it.
+  38.87s  On day one, I stood in the sun all afternoon. I got a sunburn. Still nothing.
+  44.27s  On day two, the baker lent me his brightest lamp. His mouse ran away screaming. So did the baker.
+  50.74s  On day three, Grandpa took me up the tallest hill at sunset, when shadows are the longest.
+  55.99s  I climbed to the very top. I turned around.
+  59.12s  And there, stretched over the whole town, was a shadow. Mine.
+  63.03s  A whale.
+  64.19s  It was never missing. It was just too big to notice.
+  67.42s  Every summer, the whole town had been sitting in my shade.
+  70.54s  Now, on hot days, everybody comes to stand next to me.
+  73.57s  The mayor's chicken naps on its tail. Grandpa's turtle finally caught up.
+  77.99s  And when I wave, my whale waves back.
+  80.34s  Grandpa says it's the coolest shadow in town.
