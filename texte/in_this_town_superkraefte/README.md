@@ -8,7 +8,7 @@ Stimme: Klon mit Prompt H, ein geprüfter Take pro Satz, Betonung Stufe 2 (`stim
 - Textanpassung nur bei Satzzeichen: "giggled. And everything", "It means: Again!"
 - Nur gemessen, nicht angehört
 
-## Version "klar" (superkraefte_klar.mp3), v2
-Gleiche Takes, per WORLD-Neusynthese (`stimme_klon/klar.py`, Aufruf `klar.py in out 2.6 0.2 4.0 0.8 108`): weniger Hauch, Betonung nur nach oben, Kontur geglättet, keine Lagen unter 108 Hz (v1 klang dort knarrig wie Räuspern).
-- Klarheit (CPPS) 4,6 dB statt 3,8 dB, Jitter 2,2 % statt 2,6 %, 0 % Tonhöhe unter 100 Hz (v1: 13 %)
-- −14,6 LUFS, Spitze −1,5 dBFS, 0 harte Abbrüche
+## Version "klar" (superkraefte_klar.mp3), v3 natürlich
+v1/v2 per WORLD-Vokoder klangen rau bzw. roboterhaft und sind verworfen. v3 nutzt die natürliche Stimme ohne Vokoder: Betonung nur nach oben per PSOLA (`stimme_klon/emph2.py in out 1.8 3.5 230`), betonte Silben bis 3,5 dB lauter, nie tiefer als das Original.
+- Knarren unter 100 Hz 3,5 % (Original 4,4 %), Jitter 2,2 % (Original 2,7 %)
+- −14,4 LUFS, Spitze −1,5 dBFS, 0 harte Abbrüche
