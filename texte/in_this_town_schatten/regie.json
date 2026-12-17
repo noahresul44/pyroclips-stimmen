@@ -1,0 +1,7 @@
+{"0":{"m":"geheim","gap":0.5},
+ "1":{"m":"lustig"},"2":{"m":"lustig"},"3":{"m":"lustig"},"4":{"m":"spannung"},"5":{"m":"lustig"},"6":{"m":"lustig","gap":0.55},
+ "7":{"m":"persoenlich","gap":0.55},"8":{"m":"persoenlich"},"9":{"m":"entschlossen","gap":0.5},
+ "10":{"m":"lustig"},"11":{"m":"lustig","gap":0.5},
+ "12":{"m":"spannung"},"13":{"m":"geheim","gap":0.6},
+ "14":{"m":"enthuellung","pause":0.1,"gap":0.6},"15":{"m":"enthuellung","pause":0.15,"gap":0.6},
+ "16":{"m":"staunen","gap":0.55},"17":{"m":"staunen"},"18":{"m":"warm"},"19":{"m":"warm"},"20":{"m":"warm","gap":0.55},"21":{"m":"warm"}}

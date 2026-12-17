@@ -1,0 +1,22 @@
+   0.30s  [geheim]  In my town, every shadow is an animal. Even the mayor's.
+   4.33s  [lustig]  He says his shadow is an eagle. It's a chicken.
+   7.27s  [lustig]  Grandpa's shadow is a turtle. It's still catching up from last Tuesday.
+  11.45s  [lustig]  The baker's shadow is a mouse. It's the only mouse allowed in the bakery.
+  15.56s  [spannung]  Mom's shadow is an owl. She always knows when you're lying.
+  19.14s  [lustig]  Dad's shadow is a bear. Every winter, it sleeps until March.
+  22.69s  [lustig]  And the mailman's shadow is a cat. Every dog in town is mad at him.
+  26.69s  [persoenlich]  My name is Noah, and I'm the only one in town with no shadow at all.
+  31.06s  [persoenlich]  The grown-ups said I was born on a cloudy day, so my shadow never found me.
+  35.84s  [entschlossen]  So I went looking for it.
+  37.53s  [lustig]  On day one, I stood in the sun all afternoon. I got a sunburn. Still nothing.
+  42.64s  [lustig]  On day two, the baker lent me his brightest lamp. His mouse ran away screaming. So did the baker.
+  48.79s  [spannung]  On day three, Grandpa took me up the tallest hill at sunset, when shadows are the longest.
+  54.15s  [geheim]  I climbed to the very top. I turned around.
+  57.47s  [enthuellung]  And there, stretched over the whole town, was a shadow. Mine.
+  61.62s  [enthuellung]  A whale.
+  62.78s  [staunen]  It was never missing. It was just too big to notice.
+  66.01s  [staunen]  Every summer, the whole town had been sitting in my shade.
+  69.05s  [warm]  Now, on hot days, everybody comes to stand next to me.
+  71.94s  [warm]  The mayor's chicken naps on its tail. Grandpa's turtle finally caught up.
+  76.16s  [warm]  And when I wave, my whale waves back.
+  78.46s  [warm]  Grandpa says it's the coolest shadow in town.
