@@ -46,3 +46,15 @@ Resul zu v4: Pausen gut, aber jedes Wort gleich betont, und ein roboterhafter Na
   ×1,4, nie tiefer), PSOLA nur dort eingeblendet, wo sich die Tonhöhe ändert. Melodie 6,35 HT (Ethan 5,5 bis 6,8).
 - Ellipsen vor Pointen im Text ("eagle... It's a chicken") bringen lebendigere Takes.
 - Aufruf: `MODEL=full GS=2.0 MELK=1.4 python3 stimme_ethan/ethan_tts.py texte.py ausgabe 5 6`
+
+## Stand v6 (probe_B_v6_A.mp3, probe_B_v6_B_tiefer8.mp3)
+Akustischer Vergleich mit Ethan (`messen.py`), Ethan / v5 / v6 A:
+- F0 172 / 176 / 177 Hz. Rastersuche Tonhöhe (Ähnlichkeit): unverändert 0,847, −5 % 0,842, −8 % 0,819. B ist trotzdem −8 % zum Hörvergleich.
+- Formanten F1 463 / 481 / 470 Hz. Rastersuche Formantverschiebung ±3 bis 6 %: Ähnlichkeit fällt immer (bis 0,62), Resonanz passt bereits.
+- Spektrum-Abweichung (RMS 100 bis 8000 Hz): v5 1,83 dB, v6 0,94 dB. Die alte Kette hob 3,5 bis 7,5 kHz um 3 bis 5 dB zu stark an (künstlich, hell).
+- Dynamik (Crest): 23 / 16,7 / 20,6 dB, keine Kompression mehr.
+- Hüllkurve: zu abgehackt (Intensitätsspitzen 11,5 statt 7,9 pro s Sprechzeit), `post6.legato` glättet auf 9,2.
+- Tempo gleich (Silben pro s Sprechzeit 5,6 gegen 4,9 bis 5,7). Ethans Aufnahme hat keine hörbaren Einatmer, daher keine eingefügt.
+- Jitter und Shimmer wie bei Ethan.
+- `post6.py` ersetzt `studio.sh`: iteratives Matching-EQ (Präsenz 1,2 bis 5 kHz nie absenken, sonst leiden Konsonanten), keine Kompression, Lautheit −14 LUFS.
+- Aufruf: `MODEL=full GS=2.0 MELK=1.4 PITCH=1.0 LEGATO=0.5 python3 stimme_ethan/ethan_tts.py texte.py ausgabe 5 6`

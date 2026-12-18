@@ -115,8 +115,9 @@ for i,(mark,gap) in enumerate(C):
     if mark!=text: a,rl=regieE.apply(a,24000,mark,report=True); print(i,'Regie:',rl)
     a=trim(tailfix.fix(a,24000)); marks.append(f'{t:7.2f}s  {text}'); parts+=[a,z(gap)]; t+=len(a)/24000+gap
 y=tailfix.cleanpauses(np.concatenate(parts+[z(.2)]),24000,thr=-50); sf.write(OUT+'/roh.wav',y,24000); open(OUT+'/zeiten.txt','w').write('\n'.join(marks))
-subprocess.run(['bash',D+'/studio.sh',OUT+'/roh.wav',OUT+'/final.wav'],check=True)
-f,sr=sf.read(OUT+'/final.wav',dtype='float32'); f=tailfix.cleanpauses(tailfix.fix(tailfix.fix(f,sr),sr,lvl=-45,drop=18,mingap=0.07),sr,thr=-50); sf.write(OUT+'/final.wav',f,sr)  # Restkanten nach der Kette
+import post6   # v6: Spektrum an Ethan angeglichen, keine Kompression, ruhigere Huellkurve
+post6.run(OUT+'/roh.wav',OUT+'/final.wav',float(os.environ.get('PITCH',1.0)),float(os.environ.get('LEGATO',0.5)))
+f,sr=sf.read(OUT+'/final.wav',dtype='float32')
 subprocess.run(['ffmpeg','-v','error','-y','-i',OUT+'/final.wav','-c:a','libmp3lame','-b:a','256k',OUT+'/final.mp3'],check=True)
 _,rep=tailfix.fix(f,sr,report=True)
 print('Dauer %.1f s, abgehackte Wortenden %d, Clipping %d'%(len(f)/sr,len(rep),int((np.abs(f)>=0.999).sum())))
