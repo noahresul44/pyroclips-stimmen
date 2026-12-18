@@ -64,3 +64,19 @@ def cleanpauses(a,sr,thr=-48,keep_after=0.09,keep_before=0.03,minlen=0.08,report
             i=j
         else: i+=1
     return (a,out) if report else a
+
+# Rest des Hilfsworts ('And so.') nach dem Satzende erkennen: kurze Insel nach >=0,18 s Stille
+def tail_island(a,sr,mingap=0.18,maxisl=0.3):
+    fr=int(.01*sr); db=20*np.log10(np.array([np.sqrt((a[i:i+fr]**2).mean()) for i in range(0,len(a)-fr,fr)])+1e-9)
+    sp=np.where(db>-45)[0]
+    if len(sp)<2: return None
+    # letzte Insel
+    end=sp[-1]; k=len(sp)-1
+    while k>0 and sp[k]-sp[k-1]<=int(mingap*100): k-=1
+    if k==0: return None
+    isl=(end-sp[k]+1)/100; gap=(sp[k]-sp[k-1])/100
+    return (sp[k-1]+1)*fr if isl<=maxisl else None
+def cut_island(a,sr):
+    c=tail_island(a,sr)
+    if c is None: return a
+    b=a[:c].copy(); n=min(int(.02*sr),len(b)); b[-n:]*=np.linspace(1,0,n); return b

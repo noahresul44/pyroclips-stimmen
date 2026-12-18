@@ -58,3 +58,14 @@ Akustischer Vergleich mit Ethan (`messen.py`), Ethan / v5 / v6 A:
 - Jitter und Shimmer wie bei Ethan.
 - `post6.py` ersetzt `studio.sh`: iteratives Matching-EQ (Präsenz 1,2 bis 5 kHz nie absenken, sonst leiden Konsonanten), keine Kompression, Lautheit −14 LUFS.
 - Aufruf: `MODEL=full GS=2.0 MELK=1.4 PITCH=1.0 LEGATO=0.5 python3 stimme_ethan/ethan_tts.py texte.py ausgabe 5 6`
+
+## Stand v7 (probe_B_v7.mp3), Standard
+Resul: v6 A besser als B (8 % tiefer), aber der Roboterklang nervt.
+- Roboterklang begann mit v4 (Guidance 2,0). Messung CPPS (Periodizität): Ethan 4,45, GS 1,0: 5,0, GS 1,6: 5,6, GS 2,0: 5,7.
+  Zu hohe Bindung macht die Stimme überglatt. Jetzt GS 1,3, Auswahl belohnt Klarheit nur bis CPPS 5 und bestraft über 6.
+- Keine PSOLA-Tonhöhen-Eingriffe mehr (`MELK=1`): Melodie und Betonung kommen nur aus der Take-Auswahl.
+- `post6`: Höhen über 6 kHz nie anheben (dort sitzen metallische Vocoder-Reste), Hüllkurven-Glättung 0,25.
+- Fehler behoben: Bei kurzen Phrasen blieb ein Rest des Hilfsworts "And" am Ende (100 ms), die Wortprüfung merkte es nicht.
+  `tailfix.cut_island` schneidet kurze Inseln nach ≥0,18 s Stille am Take-Ende ab.
+- Ergebnis: Ähnlichkeit 0,880 (v6 0,847), F0 170 Hz (Ethan 172), Jitter/Shimmer wie Ethan.
+- Aufruf: `MODEL=full GS=1.3 python3 stimme_ethan/ethan_tts.py texte.py ausgabe 5 8`

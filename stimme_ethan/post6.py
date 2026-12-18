@@ -30,6 +30,7 @@ def match(a,sr,it=3):
         d=R-g; d-=np.interp(1000,matcheq.B,d); d=np.convolve(np.pad(d,1,mode='edge'),np.ones(3)/3,'valid')
         tot=np.clip(tot+0.8*d,-8,8)
         pres=(matcheq.B>1200)&(matcheq.B<5000); tot[pres]=np.maximum(tot[pres],-0.5)  # Praesenz nie absenken: Konsonanten bleiben deutlich
+        tot[matcheq.B>6000]=np.minimum(tot[matcheq.B>6000],0)  # Hoehen nie anheben: dort sitzen die metallischen Vocoder-Reste
     os.remove('_m.wav'); return fir(a,sr,matcheq.B,tot),tot
 def loud(inp,out):
     af="aresample=48000:resampler=soxr,highpass=f=60,loudnorm=I=-14:TP=-1.5:LRA=18"

@@ -17,7 +17,7 @@ ZV='zv/sherpa-onnx-zipvoice-zh-en-emilia/' if MODEL=='full' else 'zv/sherpa-onnx
 GS,STEPS=(1.0,24) if MODEL=='full' else (3.0,16)
 GS=float(os.environ.get('GS',GS)); PROMPT=os.environ.get('PROMPT',D+'/prompt_Bc')
 sys.path.insert(0,D); import tailfix, strict, regieE, melodie
-MELK=float(os.environ.get('MELK',1.4))  # Satzmelodie-Verstaerkung (1 = aus)
+MELK=float(os.environ.get('MELK',1.0))  # Satzmelodie-Verstaerkung (1 = aus)
 K=Kokoro('m/kokoro-v1.0.onnx','m/voices-v1.0.bin')
 VOC={l.split('\t')[0] for l in open(ZV+'tokens.txt',encoding='utf8').read().split('\n') if '\t' in l}
 TTS=s.OfflineTts(s.OfflineTtsConfig(model=s.OfflineTtsModelConfig(zipvoice=s.OfflineTtsZipvoiceModelConfig(tokens=ZV+'tokens.txt',encoder=ZV+'text_encoder.onnx',decoder=ZV+'fm_decoder.onnx',vocoder='zv/vocos_24khz.onnx',guidance_scale=GS),num_threads=4)))
@@ -44,7 +44,8 @@ def cut_before_filler(a,sr=24000):
 def gen(text):
     c=s.GenerationConfig(); c.reference_audio=P.tolist(); c.reference_sample_rate=PSR; c.reference_text=PT; c.speed=float(os.environ.get('SPEED_SHORT',0.9)) if len(text.split())<=3 else 1.0; c.num_steps=STEPS
     c.tokens=[tok(ph(PT)),tok(ph(text)+' . . . '+ph(FILL.strip()))]
-    return cut_before_filler(np.array(TTS.generate(text+FILL,c).samples,dtype=np.float32))
+    b=cut_before_filler(np.array(TTS.generate(text+FILL,c).samples,dtype=np.float32))
+    return None if b is None else tailfix.cut_island(b,24000)
 # Whisper
 W='m/sherpa-onnx-whisper-small/'; import glob
 ASR=s.OfflineRecognizer.from_whisper(encoder=glob.glob(W+'*encoder.int8.onnx')[0],decoder=glob.glob(W+'*decoder.int8.onnx')[0],tokens=glob.glob(W+'*tokens.txt')[0],language='en',task='transcribe')
@@ -89,7 +90,8 @@ def trim(a,sr=24000):
     n=int(.02*sr); b[-n:]*=np.cos(np.linspace(0,np.pi/2,n))**2; return b
 def score(cp,sm,sd,fm):
     # Klarheit + Aehnlichkeit + Satzmelodie (Ethan: 5,5 bis 6,8 HT), Strafe wenn deutlich hoeher/tiefer als Ethan (~172 Hz)
-    return 2*cp+12*sm+2.5*sd-0.12*max(0,abs(fm-172)-12)
+    # Klarheit nur bis 5 belohnen: darueber klingt die Stimme ueberglatt/roboterhaft (Ethan echt: CPPS 4,45)
+    return 2*min(cp,5.0)-1.0*max(0,cp-6.0)+12*sm+2.5*sd-0.12*max(0,abs(fm-172)-12)
 LOG=OUT+'/takes/log.json'; L=json.load(open(LOG)) if os.path.exists(LOG) else {}
 best={}
 for i,(mark,gap) in enumerate(C):
@@ -110,13 +112,13 @@ for i,(mark,gap) in enumerate(C):
     best[i]=max(good,key=lambda q:L[q]['score']); print(i,'->',best[i],flush=True)
 z=lambda x: np.zeros(int(x*24000),np.float32); parts=[z(.3)]; t=.3; marks=[]
 for i,(mark,gap) in enumerate(C):
-    text=regieE.plain(mark); a=sf.read(best[i],dtype='float32')[0]
+    text=regieE.plain(mark); a=tailfix.cut_island(sf.read(best[i],dtype='float32')[0],24000)
     if MELK>1: a=melodie.apply(a,24000,MELK)
     if mark!=text: a,rl=regieE.apply(a,24000,mark,report=True); print(i,'Regie:',rl)
     a=trim(tailfix.fix(a,24000)); marks.append(f'{t:7.2f}s  {text}'); parts+=[a,z(gap)]; t+=len(a)/24000+gap
 y=tailfix.cleanpauses(np.concatenate(parts+[z(.2)]),24000,thr=-50); sf.write(OUT+'/roh.wav',y,24000); open(OUT+'/zeiten.txt','w').write('\n'.join(marks))
 import post6   # v6: Spektrum an Ethan angeglichen, keine Kompression, ruhigere Huellkurve
-post6.run(OUT+'/roh.wav',OUT+'/final.wav',float(os.environ.get('PITCH',1.0)),float(os.environ.get('LEGATO',0.5)))
+post6.run(OUT+'/roh.wav',OUT+'/final.wav',float(os.environ.get('PITCH',1.0)),float(os.environ.get('LEGATO',0.25)))
 f,sr=sf.read(OUT+'/final.wav',dtype='float32')
 subprocess.run(['ffmpeg','-v','error','-y','-i',OUT+'/final.wav','-c:a','libmp3lame','-b:a','256k',OUT+'/final.mp3'],check=True)
 _,rep=tailfix.fix(f,sr,report=True)
