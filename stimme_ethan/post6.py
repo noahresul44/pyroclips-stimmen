@@ -33,7 +33,9 @@ def match(a,sr,it=3):
         tot[matcheq.B>6000]=np.minimum(tot[matcheq.B>6000],0)  # Hoehen nie anheben: dort sitzen die metallischen Vocoder-Reste
     os.remove('_m.wav'); return fir(a,sr,matcheq.B,tot),tot
 def loud(inp,out):
-    af="aresample=48000:resampler=soxr,highpass=f=60,loudnorm=I=-14:TP=-1.5:LRA=18"
+    CL=float(os.environ.get('CLAR',2.5)); MUD=float(os.environ.get('MUD',1.5))  # v8: Praesenz 3 kHz, weniger Droehnen 300 Hz (Verstaendlichkeit unter Musik +3 %)
+    eq=(f"equalizer=f=3000:t=q:w=1.1:g={CL},equalizer=f=1800:t=q:w=1.2:g={CL*0.5}," if CL else "")+(f"equalizer=f=300:t=q:w=1.2:g={-MUD}," if MUD else "")
+    af="aresample=48000:resampler=soxr,highpass=f=60,"+eq+"loudnorm=I=-14:TP=-1.5:LRA=18"
     j=subprocess.run(['ffmpeg','-hide_banner','-i',inp,'-af',af+':print_format=json','-f','null','-'],capture_output=True,text=True).stderr
     j=json.loads(j[j.index('{'):j.rindex('}')+1])
     af2=af+f":measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true,alimiter=limit=0.89:level=false:attack=2:release=40"

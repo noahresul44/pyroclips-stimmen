@@ -69,3 +69,11 @@ Resul: v6 A besser als B (8 % tiefer), aber der Roboterklang nervt.
   `tailfix.cut_island` schneidet kurze Inseln nach ≥0,18 s Stille am Take-Ende ab.
 - Ergebnis: Ähnlichkeit 0,880 (v6 0,847), F0 170 Hz (Ethan 172), Jitter/Shimmer wie Ethan.
 - Aufruf: `MODEL=full GS=1.3 python3 stimme_ethan/ethan_tts.py texte.py ausgabe 5 8`
+
+## Stand v8 (probe_B_v8.mp3), Standard
+Resul zu v7: sehr gut, Roboterklang weg, nur noch etwas mehr Klarheit.
+- Klarheit objektiv gemessen (`verstaendlichkeit.py`): Stimme unter Ethans Musik-Stem bei −8 bis −14 dB SNR, strenger Erkenner.
+  Wortgenauigkeit Mittel: v7 0,919, Präsenz +1,5/Dröhnen −1: 0,934, +2,5/−1,5: 0,949 (gewählt), +3,5/−2: 0,955.
+- `post6`: CLAR=2,5 dB bei 3 kHz (halb bei 1,8 kHz), MUD=1,5 dB weniger bei 300 Hz. Höhen 4,5 bis 7,5 kHz bleiben niedrig
+  (+1,1/+0,7/−2,4 dB zu Ethan, v5 hatte dort +2,7 bis +3,4 dB und klang blechern).
+- Ähnlichkeit 0,881. Aufruf wie v7.
