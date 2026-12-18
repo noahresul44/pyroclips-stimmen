@@ -41,7 +41,7 @@ def cut_before_filler(a,sr=24000):
     if rest>1.2 or rest<0.3: return None
     return a[:i*fr+min(int(.03*sr),(j-i)*fr//2)]
 def gen(text):
-    c=s.GenerationConfig(); c.reference_audio=P.tolist(); c.reference_sample_rate=PSR; c.reference_text=PT; c.speed=1.0; c.num_steps=STEPS
+    c=s.GenerationConfig(); c.reference_audio=P.tolist(); c.reference_sample_rate=PSR; c.reference_text=PT; c.speed=float(os.environ.get('SPEED_SHORT',0.9)) if len(text.split())<=3 else 1.0; c.num_steps=STEPS
     c.tokens=[tok(ph(PT)),tok(ph(text)+' . . . '+ph(FILL.strip()))]
     return cut_before_filler(np.array(TTS.generate(text+FILL,c).samples,dtype=np.float32))
 # Whisper
@@ -112,9 +112,9 @@ for i,(mark,gap) in enumerate(C):
     text=regieE.plain(mark); a=sf.read(best[i],dtype='float32')[0]
     if mark!=text: a,rl=regieE.apply(a,24000,mark,report=True); print(i,'Regie:',rl)
     a=trim(tailfix.fix(a,24000)); marks.append(f'{t:7.2f}s  {text}'); parts+=[a,z(gap)]; t+=len(a)/24000+gap
-y=np.concatenate(parts+[z(.2)]); sf.write(OUT+'/roh.wav',y,24000); open(OUT+'/zeiten.txt','w').write('\n'.join(marks))
+y=tailfix.cleanpauses(np.concatenate(parts+[z(.2)]),24000,thr=-50); sf.write(OUT+'/roh.wav',y,24000); open(OUT+'/zeiten.txt','w').write('\n'.join(marks))
 subprocess.run(['bash',D+'/studio.sh',OUT+'/roh.wav',OUT+'/final.wav'],check=True)
-f,sr=sf.read(OUT+'/final.wav',dtype='float32'); f=tailfix.fix(tailfix.fix(f,sr),sr,lvl=-45,drop=18,mingap=0.07); sf.write(OUT+'/final.wav',f,sr)  # Restkanten nach der Kette
+f,sr=sf.read(OUT+'/final.wav',dtype='float32'); f=tailfix.cleanpauses(tailfix.fix(tailfix.fix(f,sr),sr,lvl=-45,drop=18,mingap=0.07),sr,thr=-50); sf.write(OUT+'/final.wav',f,sr)  # Restkanten nach der Kette
 subprocess.run(['ffmpeg','-v','error','-y','-i',OUT+'/final.wav','-c:a','libmp3lame','-b:a','256k',OUT+'/final.mp3'],check=True)
 _,rep=tailfix.fix(f,sr,report=True)
 print('Dauer %.1f s, abgehackte Wortenden %d, Clipping %d'%(len(f)/sr,len(rep),int((np.abs(f)>=0.999).sum())))

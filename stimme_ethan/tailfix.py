@@ -38,3 +38,27 @@ def fix(a,sr,maxext=0.09,report=False,lvl=-38,drop=30,mingap=0.04):
     return (a,out) if report else a
 if __name__=='__main__':
     a,sr=sf.read(sys.argv[1],dtype='float32'); b,o=fix(a,sr,report=True); sf.write(sys.argv[2],b,sr); print(o)
+
+def cleanpauses(a,sr,thr=-48,keep_after=0.09,keep_before=0.03,minlen=0.08,report=False):
+    """Pausen sauber machen: in jeder Pause (Pegel < thr dBFS, mind. minlen) bleiben nur der Ausklang des
+    vorigen Wortes (keep_after, weich ausgeblendet) und der Ansatz des naechsten (keep_before, weich eingeblendet);
+    dazwischen echte Stille. Entfernt Rausch-, Klick- und Atemreste des Modells, die nach der Lautheits-Anhebung hoerbar waeren."""
+    a=a.copy(); fr=int(.005*sr); n=len(a)//fr
+    db=20*np.log10(np.sqrt((a[:n*fr].reshape(n,fr)**2).mean(1))+1e-9)
+    db=np.convolve(db,np.ones(3)/3,'same'); s=db<thr; i=0; out=[]
+    while i<n:
+        if s[i]:
+            j=i
+            while j<n and s[j]: j+=1
+            if (j-i)*fr>=minlen*sr:
+                z0=i*fr+(int(keep_after*sr) if i>0 else 0); z1=j*fr-(int(keep_before*sr) if j<n else 0)
+                if z1>z0:
+                    fo=min(int(.03*sr),z0-i*fr) if i>0 else 0
+                    if fo>0: a[z0-fo:z0]*=np.linspace(1,0,fo)**2
+                    a[z0:z1]=0
+                    fi=min(int(.01*sr),len(a)-z1)
+                    if j<n and fi>0: a[z1:z1+fi]*=np.linspace(0,1,fi)
+                    out.append((round(z0/sr,2),round(z1/sr,2)))
+            i=j
+        else: i+=1
+    return (a,out) if report else a

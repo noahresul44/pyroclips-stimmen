@@ -58,16 +58,19 @@ def apply(a,sr,markup,report=False):
         if len(sil): g0,g1=lo+sil[0],lo+sil[-1]+1; B.append(((g0+g1)//2)*fr); gapinfo.append((g0*fr,g1*fr))
         else: j=lo+int(np.argmin(np.convolve(seg,np.ones(3)/3,'same'))); B.append(j*fr); gapinfo.append((0,0))
     B.append(s_end); log=[]
-    pieces=[a[:s_beg]]
+    pieces=[a[:s_beg]]; carry=0
     for k,m in enumerate(M):
         b0=B[k]; b1=next((x for x in B[k+1:] if x is not None),s_end)
         if b0 is None: continue
-        w=a[b0:b1]
+        w=a[b0+carry:b1]; carry=0
         if m['mode'] and len(w)>int(.06*sr): w=emph(w,sr,m['mode']); log.append(m['mode']+':'+m['w'])
         pieces.append(w)
         if m['pause'] and k<len(M)-1:
             g0,g1=gapinfo[k+1] if k+1<len(gapinfo) else (0,0); have=(g1-g0)/sr
             add=max(0,m['pause']/1000-have); bb=B[k+1]
+            if have>m['pause']/1000+0.06:   # Modell-Pause zu lang: auf Zielwert kuerzen (Mitte der Stille)
+                ex=int((have-m['pause']/1000)*sr); half=max(0,(g1-g0)//2-int(.03*sr)); c1=min(ex//2,half,len(pieces[-1])//2)
+                pieces[-1]=pieces[-1][:len(pieces[-1])-c1]; carry=min(ex-c1,half); log.append(f"{m['w']}-{int((c1+carry)/sr*1000)}ms")
             safe=have>0.015 or (bb is not None and db[min(len(db)-1,bb//fr)]<-40)
             if add>0 and not safe: log.append(f"{m['w']}: Pause uebersprungen (Laute gehen ineinander)")
             elif add>0:

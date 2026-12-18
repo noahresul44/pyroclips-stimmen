@@ -29,3 +29,11 @@ Sprechtempo 0,9 (undeutlicher), längerer Prompt 10,8 s (nicht besser), Satz-Spl
   Betonung nur über Lautstärke; Tonhöhen-Eingriff (PSOLA) senkte die Klarheit von 6,7 auf 5,2.
 - Ähnlichkeit immer nur über Sprachanteile messen: eingefügte Stille drückt den Wert sonst künstlich.
 - Aufruf: `MODEL=full GS=1.6 python3 stimme_ethan/ethan_tts.py texte.py ausgabe 3 6`
+
+## Stand v4 (probe_B_v4.mp3)
+- Guidance 2,0 (`GS=2.0`): klarer und ähnlicher (0,87).
+- Hook "In my town." als eigene kurze Phrase (Tempo 0,9), Take von Hand gewählt: tiefer, ruhiger Ansatz, Anstieg auf "town", kaum Knarren am Ende.
+- Pausen wie bei Ethan (65 bis 475 ms, meist um 280): Satzübergänge 0,17 s, Regie-Pausen 120 bis 220 ms, zu lange Modell-Pausen werden gekürzt.
+  Resul: Pausen sollen nur Luftholen sein, nicht dramatisch.
+- `tailfix.cleanpauses`: Pausen ohne Rausch-, Klick- und Atemreste, Wortausklang bleibt erhalten.
+- Aufruf: `MODEL=full GS=2.0 python3 stimme_ethan/ethan_tts.py texte.py ausgabe 4 6`
