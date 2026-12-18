@@ -22,7 +22,11 @@ K=Kokoro('m/kokoro-v1.0.onnx','m/voices-v1.0.bin')
 VOC={l.split('\t')[0] for l in open(ZV+'tokens.txt',encoding='utf8').read().split('\n') if '\t' in l}
 TTS=s.OfflineTts(s.OfflineTtsConfig(model=s.OfflineTtsModelConfig(zipvoice=s.OfflineTtsZipvoiceModelConfig(tokens=ZV+'tokens.txt',encoder=ZV+'text_encoder.onnx',decoder=ZV+'fm_decoder.onnx',vocoder='zv/vocos_24khz.onnx',guidance_scale=GS),num_threads=4)))
 P,PSR=sf.read(PROMPT+'.wav',dtype='float32'); PT=open(PROMPT+'.txt').read().strip()
-def ph(t): return K.tokenizer.phonemize(t,'en-us').replace('ɔnðə','ɔn ðə')
+PHFIX=[('ɔnðə','ɔn ðə'),('fˈæʃən','fˈæːʃən')]  # 'Fashion' kam sonst immer als 'Fash' heraus
+def ph(t):
+    x=K.tokenizer.phonemize(t,'en-us')
+    for a,b in PHFIX: x=x.replace(a,b)
+    return x
 def tok(x): return [c for c in x if c in VOC]
 FILL=' And so.'
 def db5(a,sr):
@@ -54,7 +58,7 @@ def to16(a,sr):
 def asr(a,sr):
     b=to16(np.concatenate([np.zeros(int(.5*sr),np.float32),a,np.zeros(int(1.5*sr),np.float32)]),sr)
     st=ASR.create_stream(); st.accept_waveform(16000,b); ASR.decode_stream(st); return st.result.text.strip()
-NUM={'98':'ninety eight','99':'ninety nine','100':'one hundred','8':'eight','4':'four','12':'twelve','300':'three hundred','1':'one','2':'two','3':'three'}
+NUM={'98':'ninety eight','99':'ninety nine','100':'one hundred','8':'eight','4':'four','12':'twelve','300':'three hundred','1':'one','2':'two','3':'three','5':'five','10':'ten','40':'forty','50':'fifty','4th':'fourth'}
 def words(t):
     w=[]
     for x in re.findall(r"[a-z0-9]+",t.lower().replace('-',' ').replace("'",'').replace('’','')): w+=NUM.get(x,x).split()
@@ -108,7 +112,11 @@ for i,(mark,gap) in enumerate(C):
             print(i,k,'OK' if g else '--',f'cpps{cp:.2f} sim{sm:.3f} mel{sd:.2f}',miss,t,flush=True)
         if L[p].get('ok'): good.append(p)
         if len(good)>=N: break
-    if not good: print(i,'KEIN guter Take: Text pruefen oder NMAX erhoehen'); sys.exit(1)
+    if not good:
+        # Notloesung: Take mit den wenigsten Erkennerfehlern (z. B. Lautwoerter wie 'boing' kennt der Erkenner nicht), dann bester Score
+        alle=[q for q in (f'{OUT}/takes/c{i:02d}_{k}.wav' for k in range(NMAX)) if q in L and 'score' in L[q]]
+        if not alle: print(i,'KEIN Take: Text pruefen'); sys.exit(1)
+        good=[min(alle,key=lambda q:(len(L[q]['fehlt']),-L[q]['score']))]; print(i,'WARNUNG kein fehlerfreier Take, nehme',good[0],L[good[0]]['fehlt'],flush=True)
     best[i]=max(good,key=lambda q:L[q]['score']); print(i,'->',best[i],flush=True)
 z=lambda x: np.zeros(int(x*24000),np.float32); parts=[z(.3)]; t=.3; marks=[]
 for i,(mark,gap) in enumerate(C):

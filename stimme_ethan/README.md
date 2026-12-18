@@ -77,3 +77,10 @@ Resul zu v7: sehr gut, Roboterklang weg, nur noch etwas mehr Klarheit.
 - `post6`: CLAR=2,5 dB bei 3 kHz (halb bei 1,8 kHz), MUD=1,5 dB weniger bei 300 Hz. Höhen 4,5 bis 7,5 kHz bleiben niedrig
   (+1,1/+0,7/−2,4 dB zu Ethan, v5 hatte dort +2,7 bis +3,4 dB und klang blechern).
 - Ähnlichkeit 0,881. Aufruf wie v7.
+
+## Hearts-Geschichte (hearts_texte.py, geschichten/hearts_stimme_B.mp3)
+Stand v8, 44 Abschnitte, 2:37 min. Neu in der Pipeline:
+- Notloesung, wenn kein Take fehlerfrei ist: Take mit den wenigsten Erkennerfehlern (Lautwoerter wie "boing" kennt der Erkenner nicht).
+- strict.merge: Schreibvarianten wie "some one" = "someone" zaehlen nicht als Fehler.
+- PHFIX in ethan_tts.py: "Fashion" kam immer als "Fash" heraus, mit gedehntem a (fˈæːʃən) vollstaendig.
+- "Splash" klappt nur am Satzende, nicht am Satzanfang.

@@ -5,10 +5,18 @@ _r=s.OfflineRecognizer.from_transducer(encoder=D+'encoder-epoch-99-avg-1.onnx',d
 def load(p):
     return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'-ac','1','-ar','16000','-f','f32le','-'],capture_output=True).stdout,np.float32)
 def words(t): return re.sub(r"[^a-z ]"," ",t.lower().replace("'","")).split()
+def merge(hw,ws):
+    # Schreibvarianten des Erkenners zusammenfuehren: 'some one' = 'someone', 'lamp posts' = 'lampposts'
+    out=[]; i=0
+    while i<len(hw):
+        if i+1<len(hw) and hw[i]+hw[i+1] in ws and hw[i] not in ws|{''} or (i+1<len(hw) and hw[i]+hw[i+1] in ws and hw[i+1] not in ws):
+            out.append(hw[i]+hw[i+1]); i+=2
+        else: out.append(hw[i]); i+=1
+    return out
 def rec(a):
     st=_r.create_stream(); st.accept_waveform(16000,np.concatenate([np.zeros(4000,np.float32),a,np.zeros(8000,np.float32)])); _r.decode_stream(st); return st.result.text
 def score(p,text):
-    h=rec(load(p)); w=words(text); hw=words(h)
+    h=rec(load(p)); w=words(text); hw=merge(words(h),set(w))
     sm=difflib.SequenceMatcher(None,w,hw); miss=[]
     for op,i1,i2,j1,j2 in sm.get_opcodes():
         if op!='equal': miss.append(' '.join(w[i1:i2])+'>'+' '.join(hw[j1:j2]))
