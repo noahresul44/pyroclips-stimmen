@@ -37,3 +37,12 @@ Sprechtempo 0,9 (undeutlicher), längerer Prompt 10,8 s (nicht besser), Satz-Spl
   Resul: Pausen sollen nur Luftholen sein, nicht dramatisch.
 - `tailfix.cleanpauses`: Pausen ohne Rausch-, Klick- und Atemreste, Wortausklang bleibt erhalten.
 - Aufruf: `MODEL=full GS=2.0 python3 stimme_ethan/ethan_tts.py texte.py ausgabe 4 6`
+
+## Stand v5 (probe_B_v5.mp3)
+Resul zu v4: Pausen gut, aber jedes Wort gleich betont, und ein roboterhafter Nachklang im Hintergrund.
+- Nachklang: tailfix hat Wortenden als gleichförmige Periodenschleife verlängert (summt). Jetzt werden die letzten 50 ms
+  des echten Wortendes per PSOLA gedehnt und klingen weich aus.
+- Betonung: nur noch ein Akzentwort pro Satz (Pointe). `melodie.py` verstärkt die vorhandene Satzmelodie (Hochpunkte
+  ×1,4, nie tiefer), PSOLA nur dort eingeblendet, wo sich die Tonhöhe ändert. Melodie 6,35 HT (Ethan 5,5 bis 6,8).
+- Ellipsen vor Pointen im Text ("eagle... It's a chicken") bringen lebendigere Takes.
+- Aufruf: `MODEL=full GS=2.0 MELK=1.4 python3 stimme_ethan/ethan_tts.py texte.py ausgabe 5 6`

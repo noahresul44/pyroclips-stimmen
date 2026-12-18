@@ -16,7 +16,8 @@ MODEL=os.environ.get('MODEL','full')  # full = klarer (Standard), distill = 4x s
 ZV='zv/sherpa-onnx-zipvoice-zh-en-emilia/' if MODEL=='full' else 'zv/sherpa-onnx-zipvoice-distill-zh-en-emilia/'
 GS,STEPS=(1.0,24) if MODEL=='full' else (3.0,16)
 GS=float(os.environ.get('GS',GS)); PROMPT=os.environ.get('PROMPT',D+'/prompt_Bc')
-sys.path.insert(0,D); import tailfix, strict, regieE
+sys.path.insert(0,D); import tailfix, strict, regieE, melodie
+MELK=float(os.environ.get('MELK',1.4))  # Satzmelodie-Verstaerkung (1 = aus)
 K=Kokoro('m/kokoro-v1.0.onnx','m/voices-v1.0.bin')
 VOC={l.split('\t')[0] for l in open(ZV+'tokens.txt',encoding='utf8').read().split('\n') if '\t' in l}
 TTS=s.OfflineTts(s.OfflineTtsConfig(model=s.OfflineTtsModelConfig(zipvoice=s.OfflineTtsZipvoiceModelConfig(tokens=ZV+'tokens.txt',encoder=ZV+'text_encoder.onnx',decoder=ZV+'fm_decoder.onnx',vocoder='zv/vocos_24khz.onnx',guidance_scale=GS),num_threads=4)))
@@ -110,6 +111,7 @@ for i,(mark,gap) in enumerate(C):
 z=lambda x: np.zeros(int(x*24000),np.float32); parts=[z(.3)]; t=.3; marks=[]
 for i,(mark,gap) in enumerate(C):
     text=regieE.plain(mark); a=sf.read(best[i],dtype='float32')[0]
+    if MELK>1: a=melodie.apply(a,24000,MELK)
     if mark!=text: a,rl=regieE.apply(a,24000,mark,report=True); print(i,'Regie:',rl)
     a=trim(tailfix.fix(a,24000)); marks.append(f'{t:7.2f}s  {text}'); parts+=[a,z(gap)]; t+=len(a)/24000+gap
 y=tailfix.cleanpauses(np.concatenate(parts+[z(.2)]),24000,thr=-50); sf.write(OUT+'/roh.wav',y,24000); open(OUT+'/zeiten.txt','w').write('\n'.join(marks))
