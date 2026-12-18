@@ -3,7 +3,7 @@
 pro Abschnitt bester Take nach Klarheit (CPPS) + Aehnlichkeit, Wortpruefung per Whisper, natuerlicher Ausklang abgehackter Wortenden (tailfix),
 Zusammensetzen mit Pausen, Studio-Kette. Aufruf (im Ordner mit m/ zv/ spk/ rnn/ und stimme_ethan/):
   python3 stimme_ethan/ethan_tts.py texte.py ausgabe_ordner [N_gute=2] [NMAX=6]
-texte.py enthaelt C=[("Satz. Satz.", pause_danach_s), ...]
+texte.py enthaelt C=[("Satz. Satz.", pause_danach_s), ...]; Regie-Markup im Satz moeglich (siehe regieE.py)
 """
 import sys, os, re, json, difflib, subprocess, shutil, runpy
 import numpy as np, soundfile as sf, sherpa_onnx as s, parselmouth
@@ -15,11 +15,12 @@ os.makedirs(OUT+'/takes',exist_ok=True)
 MODEL=os.environ.get('MODEL','full')  # full = klarer (Standard), distill = 4x schneller
 ZV='zv/sherpa-onnx-zipvoice-zh-en-emilia/' if MODEL=='full' else 'zv/sherpa-onnx-zipvoice-distill-zh-en-emilia/'
 GS,STEPS=(1.0,24) if MODEL=='full' else (3.0,16)
-sys.path.insert(0,D); import tailfix, strict
+GS=float(os.environ.get('GS',GS)); PROMPT=os.environ.get('PROMPT',D+'/prompt_Bc')
+sys.path.insert(0,D); import tailfix, strict, regieE
 K=Kokoro('m/kokoro-v1.0.onnx','m/voices-v1.0.bin')
 VOC={l.split('\t')[0] for l in open(ZV+'tokens.txt',encoding='utf8').read().split('\n') if '\t' in l}
 TTS=s.OfflineTts(s.OfflineTtsConfig(model=s.OfflineTtsModelConfig(zipvoice=s.OfflineTtsZipvoiceModelConfig(tokens=ZV+'tokens.txt',encoder=ZV+'text_encoder.onnx',decoder=ZV+'fm_decoder.onnx',vocoder='zv/vocos_24khz.onnx',guidance_scale=GS),num_threads=4)))
-P,PSR=sf.read(D+'/prompt_Bc.wav',dtype='float32'); PT=open(D+'/prompt_Bc.txt').read().strip()
+P,PSR=sf.read(PROMPT+'.wav',dtype='float32'); PT=open(PROMPT+'.txt').read().strip()
 def ph(t): return K.tokenizer.phonemize(t,'en-us').replace('ɔnðə','ɔn ðə')
 def tok(x): return [c for c in x if c in VOC]
 FILL=' And so.'
@@ -85,25 +86,32 @@ def trim(a,sr=24000):
     # bis -75 dB behalten (nach der Lautheits-Anhebung waere ein Schnitt bei -60 dB als Abbruch hoerbar), weich ausblenden
     fr,db=db5(a,sr); nz=np.where(db>-75)[0]; b=a[max(0,nz[0]*fr-int(.01*sr)):min(len(a),(nz[-1]+1)*fr+int(.03*sr))].copy()
     n=int(.02*sr); b[-n:]*=np.cos(np.linspace(0,np.pi/2,n))**2; return b
+def score(cp,sm,sd,fm):
+    # Klarheit + Aehnlichkeit + Satzmelodie (Ethan: 5,5 bis 6,8 HT), Strafe wenn deutlich hoeher/tiefer als Ethan (~172 Hz)
+    return 2*cp+12*sm+2.5*sd-0.12*max(0,abs(fm-172)-12)
 LOG=OUT+'/takes/log.json'; L=json.load(open(LOG)) if os.path.exists(LOG) else {}
 best={}
-for i,(text,gap) in enumerate(C):
-    good=[]
+for i,(mark,gap) in enumerate(C):
+    text=regieE.plain(mark); good=[]
     for k in range(NMAX):
         p=f'{OUT}/takes/c{i:02d}_{k}.wav'
         if p not in L:
             a=gen(text)
             if a is None: L[p]={'ok':False,'why':'kein Schnitt'}; json.dump(L,open(LOG,'w'),indent=0); print(i,k,'kein Schnitt',flush=True); continue
             sf.write(p,a,24000); g,t,miss,m=check(a,24000,text); cp=float(cpps(a,24000)); sm=sim(a,24000)
-            L[p]=dict(ok=bool(g),cpps=cp,sim=sm,score=2*cp+12*sm,asr=t,fehlt=miss); json.dump(L,open(LOG,'w'),indent=0)
-            print(i,k,'OK' if g else '--',f'cpps{cp:.2f} sim{sm:.3f}',miss,t,flush=True)
+            f0=parselmouth.Sound(a.astype(float),24000).to_pitch(time_step=.01,pitch_floor=65,pitch_ceiling=400).selected_array['frequency']; v=f0[f0>0]; sd=float((12*np.log2(v/np.median(v))).std())
+            fm=float(np.median(v))
+            L[p]=dict(ok=bool(g),cpps=cp,sim=sm,melodie=sd,f0=fm,score=score(cp,sm,sd,fm),asr=t,fehlt=miss); json.dump(L,open(LOG,'w'),indent=0)
+            print(i,k,'OK' if g else '--',f'cpps{cp:.2f} sim{sm:.3f} mel{sd:.2f}',miss,t,flush=True)
         if L[p].get('ok'): good.append(p)
         if len(good)>=N: break
     if not good: print(i,'KEIN guter Take: Text pruefen oder NMAX erhoehen'); sys.exit(1)
     best[i]=max(good,key=lambda q:L[q]['score']); print(i,'->',best[i],flush=True)
 z=lambda x: np.zeros(int(x*24000),np.float32); parts=[z(.3)]; t=.3; marks=[]
-for i,(text,gap) in enumerate(C):
-    a=trim(tailfix.fix(sf.read(best[i],dtype='float32')[0],24000)); marks.append(f'{t:7.2f}s  {text}'); parts+=[a,z(gap)]; t+=len(a)/24000+gap
+for i,(mark,gap) in enumerate(C):
+    text=regieE.plain(mark); a=sf.read(best[i],dtype='float32')[0]
+    if mark!=text: a,rl=regieE.apply(a,24000,mark,report=True); print(i,'Regie:',rl)
+    a=trim(tailfix.fix(a,24000)); marks.append(f'{t:7.2f}s  {text}'); parts+=[a,z(gap)]; t+=len(a)/24000+gap
 y=np.concatenate(parts+[z(.2)]); sf.write(OUT+'/roh.wav',y,24000); open(OUT+'/zeiten.txt','w').write('\n'.join(marks))
 subprocess.run(['bash',D+'/studio.sh',OUT+'/roh.wav',OUT+'/final.wav'],check=True)
 f,sr=sf.read(OUT+'/final.wav',dtype='float32'); f=tailfix.fix(tailfix.fix(f,sr),sr,lvl=-45,drop=18,mingap=0.07); sf.write(OUT+'/final.wav',f,sr)  # Restkanten nach der Kette

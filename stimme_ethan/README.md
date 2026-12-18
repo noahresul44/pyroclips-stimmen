@@ -19,3 +19,13 @@ Im Ordner mit `m/` (kokoro, whisper-small, zipformer-small-en-2023-06-26), `zv/`
 
 ## Verworfen
 Sprechtempo 0,9 (undeutlicher), längerer Prompt 10,8 s (nicht besser), Satz-Splitten, PSOLA-Betonung (senkt Klarheit), WORLD-Vocoder, laute Hook.
+
+## Stand v3 (probe_B_v3_regie.mp3)
+- Guidance 1,6 statt 1,0 (`GS=1.6`): klarer (CPPS bis 7,5), Ähnlichkeit gleich.
+- Take-Auswahl: 2·CPPS + 12·Ähnlichkeit + 2,5·Melodie, Strafe bei Tonhöhe weit weg von Ethan (~172 Hz).
+- `regieE.py`: Pausen und Betonung nach Inhalt per Markup (`wort{450}`, `*wort*`, `_wort_`), Beispiel in `beispiel_regie_texte.py`.
+  Ethan pausiert zwischen Satzteilen 160 bis 200 ms, das Modell nur 40 bis 65 ms.
+  Pausen nur an Stellen, wo die Stimme ohnehin absetzt: Stille mitten in "In my town" machte aus "town" "account".
+  Betonung nur über Lautstärke; Tonhöhen-Eingriff (PSOLA) senkte die Klarheit von 6,7 auf 5,2.
+- Ähnlichkeit immer nur über Sprachanteile messen: eingefügte Stille drückt den Wert sonst künstlich.
+- Aufruf: `MODEL=full GS=1.6 python3 stimme_ethan/ethan_tts.py texte.py ausgabe 3 6`
