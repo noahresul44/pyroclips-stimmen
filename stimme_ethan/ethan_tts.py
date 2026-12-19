@@ -67,7 +67,8 @@ def words(t):
 EX=s.SpeakerEmbeddingExtractor(s.SpeakerEmbeddingExtractorConfig(model='spk/wespeaker_en_voxceleb_resnet34.onnx',num_threads=4))
 def emb(a16):
     st=EX.create_stream(); st.accept_waveform(16000,a16); st.input_finished(); e=np.array(EX.compute(st)); return e/np.linalg.norm(e)
-_ra,_rs=sf.read(D+'/ethan_isoliert.flac',dtype='float32'); _r=to16(_ra if _ra.ndim==1 else _ra.mean(1),_rs)
+# REF = Zielstimme fuer Aehnlichkeit und Klang-EQ
+_ra,_rs=sf.read(os.environ.get('REF',D+'/ethan_isoliert.flac'),dtype='float32'); _r=to16(_ra if _ra.ndim==1 else _ra.mean(1),_rs)
 REF=np.mean([emb(_r[int(t*16000):int((t+8)*16000)]) for t in range(10,115,8)],axis=0); REF/=np.linalg.norm(REF)
 def sim(a,sr):
     b=to16(a,sr); F=160; keep=[b[i:i+F] for i in range(0,len(b)-F,F) if 20*np.log10(np.sqrt((b[i:i+F]**2).mean())+1e-7)>-45]

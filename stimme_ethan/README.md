@@ -84,3 +84,12 @@ Stand v8, 44 Abschnitte, 2:37 min. Neu in der Pipeline:
 - strict.merge: Schreibvarianten wie "some one" = "someone" zaehlen nicht als Fehler.
 - PHFIX in ethan_tts.py: "Fashion" kam immer als "Fash" heraus, mit gedehntem a (fˈæːʃən) vollstaendig.
 - "Splash" klappt nur am Satzende, nicht am Satzanfang.
+
+## Stimme N "lebhaft" (probe_N_lebhaft.mp3), neuer Standard ab 2026-12-19
+Geklont aus Resuls zweitem Beispielvideo (Sprecher aehnlich Ethan, Aehnlichkeit 0,76, aber lebhafter: Melodie 6,3 HT, Pausen ~110 ms).
+- Prompt: prompt_N (7,4 s, "Last Sunday, I went fishing ... Leave me alone!"), Stimme per UVR-MDX-NET-Voc_FT von der Musik getrennt.
+- Zielstimme fuer Take-Auswahl und Klang-EQ: REF=stimme_ethan/n_isoliert.flac (neu: Umgebungsvariable REF).
+- Klarheit CLAR=3.5. Keine *Betonungs*-Markierungen, die Sprechweise kommt aus dem Prompt.
+- "In my town," als eigener Abschnitt mit 0,28 s Luftpause danach.
+- Aufruf: MODEL=full GS=1.3 CLAR=3.5 REF=stimme_ethan/n_isoliert.flac PROMPT=stimme_ethan/prompt_N python3 stimme_ethan/ethan_tts.py texte.py ausgabe 3 6
+- Werte: Aehnlichkeit zum Sprecher 0,854, Verstaendlichkeit unter Musik 0,82, Melodie 5,8 HT.
