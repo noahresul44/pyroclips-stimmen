@@ -22,7 +22,7 @@ K=Kokoro('m/kokoro-v1.0.onnx','m/voices-v1.0.bin')
 VOC={l.split('\t')[0] for l in open(ZV+'tokens.txt',encoding='utf8').read().split('\n') if '\t' in l}
 TTS=s.OfflineTts(s.OfflineTtsConfig(model=s.OfflineTtsModelConfig(zipvoice=s.OfflineTtsZipvoiceModelConfig(tokens=ZV+'tokens.txt',encoder=ZV+'text_encoder.onnx',decoder=ZV+'fm_decoder.onnx',vocoder='zv/vocos_24khz.onnx',guidance_scale=GS),num_threads=4)))
 P,PSR=sf.read(PROMPT+'.wav',dtype='float32'); PT=open(PROMPT+'.txt').read().strip()
-PHFIX=[('ɔnðə','ɔn ðə'),('fˈæʃən','fˈæːʃən')]  # 'Fashion' kam sonst immer als 'Fash' heraus
+PHFIX=[('ɔnðə','ɔn ðə'),('fˈæʃən','fˈæːʃən'),('nˈoʊʌ,','nˈoʊwə,')]  # 'Noah,' kam sonst als 'No,'  # 'Fashion' kam sonst immer als 'Fash' heraus
 def ph(t):
     x=K.tokenizer.phonemize(t,'en-us')
     for a,b in PHFIX: x=x.replace(a,b)
@@ -58,11 +58,13 @@ def to16(a,sr):
 def asr(a,sr):
     b=to16(np.concatenate([np.zeros(int(.5*sr),np.float32),a,np.zeros(int(1.5*sr),np.float32)]),sr)
     st=ASR.create_stream(); st.accept_waveform(16000,b); ASR.decode_stream(st); return st.result.text.strip()
-NUM={'98':'ninety eight','99':'ninety nine','100':'one hundred','8':'eight','4':'four','12':'twelve','300':'three hundred','1':'one','2':'two','3':'three','5':'five','10':'ten','40':'forty','50':'fifty','4th':'fourth'}
+NUM={'98':'ninety eight','99':'ninety nine','100':'hundred','8':'eight','4':'four','12':'twelve','300':'three hundred','1':'one','2':'two','3':'three','5':'five','10':'ten','40':'forty','50':'fifty','4th':'fourth','7':'seven','9':'nine','11':'eleven','30000':'thirty thousand','30':'thirty','1000':'thousand'}
 def words(t):
+    t=re.sub(r'\$\s?([\d,]+)(\s*(million|thousand))?',lambda m:m.group(1)+(m.group(2) or '')+' dollars',t)   # '$100' -> '100 dollars'
+    t=re.sub(r'(\d),(\d{3})',r'\1\2',t)   # '30,000' -> '30000'
     w=[]
     for x in re.findall(r"[a-z0-9]+",t.lower().replace('-',' ').replace("'",'').replace('’','')): w+=NUM.get(x,x).split()
-    return w
+    return [x for i,x in enumerate(w) if not (x in ('a','one') and i+1<len(w) and w[i+1] in ('hundred','thousand','million'))]
 # Sprecher-Aehnlichkeit zu Ethan
 EX=s.SpeakerEmbeddingExtractor(s.SpeakerEmbeddingExtractorConfig(model='spk/wespeaker_en_voxceleb_resnet34.onnx',num_threads=4))
 def emb(a16):
