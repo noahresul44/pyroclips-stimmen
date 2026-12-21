@@ -124,3 +124,9 @@ Ergebnis: Ähnlichkeit 0,91, F0 148 Hz, -19,4 LUFS, True Peak -2,9 dBTP, kein Cl
 - Danach UVR-Stimmspur auf 48 kHz zurück, Pausen digital still, loudnorm -14 LUFS (Ergebnis `geschichten/milo_stimme_N.mp3`, 2:49, Wortrate 0.992).
 - `wortfix.py`: Varianten einzelner Abschnitte testen (WOUT, WVAR). `pruef.py`: Wortprüfung der fertigen Datei je Abschnitt.
 - "Then... Dude" wurde zu "Then a dude": Lösung Text `Then, dude, think bigger.`
+
+## Milo Reality Show, Stimme N
+- Text `stimme_ethan/realityshow_texte.py`, gleicher Aufruf wie Milo, danach `python3 stimme_ethan/saeubern.py final.wav final_clean.wav` (Hintergrund-Reste weg, Pausen still, -14 LUFS).
+- Ergebnis `geschichten/milo_realityshow_stimme_N.mp3`, 2:33, 0 abgehackte Wortenden, Wortrate 0.973 (Rest nur Zahlenschreibweise und "past the").
+- PHFIX neu: "stagehands" kam als "stage-i-hands" (espeak fügt ein ɪ ein).
+- Verschluckte Wörter einzeln mit `wortfix.py` neu erzeugt: "violins," mit kurzer Pause, "stopped ." mit hörbarem t.
