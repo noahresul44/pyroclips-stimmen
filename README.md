@@ -117,3 +117,10 @@ Lösung:
 - EQ etwas weniger hell (+1,5 dB @3,5 kHz, treble +3 dB).
 
 Ergebnis: Ähnlichkeit 0,91, F0 148 Hz, -19,4 LUFS, True Peak -2,9 dBTP, kein Clipping, Text per Whisper korrekt. Sprache 0,82 bis 18,23 s, Bild unverändert.
+
+## Milo (The only person who), Stimme N
+- Prompt `stimme_ethan/prompt_Nc` = prompt_N entrauscht (afftdn + agate), weniger Nebengeräusche zwischen den Wörtern.
+- Aufruf: `MODEL=full GS=1.3 CLAR=3.5 REF=stimme_ethan/n_isoliert.flac PROMPT=stimme_ethan/prompt_Nc python3 stimme_ethan/ethan_tts.py stimme_ethan/milo_texte.py ex2/milo 2 6`
+- Danach UVR-Stimmspur auf 48 kHz zurück, Pausen digital still, loudnorm -14 LUFS (Ergebnis `geschichten/milo_stimme_N.mp3`, 2:49, Wortrate 0.992).
+- `wortfix.py`: Varianten einzelner Abschnitte testen (WOUT, WVAR). `pruef.py`: Wortprüfung der fertigen Datei je Abschnitt.
+- "Then... Dude" wurde zu "Then a dude": Lösung Text `Then, dude, think bigger.`
