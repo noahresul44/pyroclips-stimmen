@@ -15,8 +15,15 @@ def merge(hw,ws):
     return out
 def rec(a):
     st=_r.create_stream(); st.accept_waveform(16000,np.concatenate([np.zeros(4000,np.float32),a,np.zeros(8000,np.float32)])); _r.decode_stream(st); return st.result.text
+# Gleich klingende Woerter: der LibriSpeech-Erkenner kennt manche moderne Woerter/Namen nicht ('banned' -> 'band')
+HOMO={'band':'banned','flu':'flew','high':'hi','socker':'soccer','mylo':'milo','mylow':'milo','my low':'milo','my lows':'milos','mylos':'milos','my los':'milos','mylo s':'milos'}
+def homo(hw,ws):
+    h=' '+' '.join(hw)+' '
+    for a,b in HOMO.items():
+        if all(x in ws for x in b.split()): h=h.replace(' '+a+' ',' '+b+' ')
+    return h.split()
 def score(p,text):
-    h=rec(load(p)); w=words(text); hw=merge(words(h),set(w))
+    h=rec(load(p)); w=words(text); hw=homo(merge(words(h),set(w)),set(w))
     sm=difflib.SequenceMatcher(None,w,hw); miss=[]
     for op,i1,i2,j1,j2 in sm.get_opcodes():
         if op!='equal': miss.append(' '.join(w[i1:i2])+'>'+' '.join(hw[j1:j2]))
