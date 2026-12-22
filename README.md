@@ -130,3 +130,10 @@ Ergebnis: Ähnlichkeit 0,91, F0 148 Hz, -19,4 LUFS, True Peak -2,9 dBTP, kein Cl
 - Ergebnis `geschichten/milo_realityshow_stimme_N.mp3`, 2:33, 0 abgehackte Wortenden, Wortrate 0.973 (Rest nur Zahlenschreibweise und "past the").
 - PHFIX neu: "stagehands" kam als "stage-i-hands" (espeak fügt ein ɪ ein).
 - Verschluckte Wörter einzeln mit `wortfix.py` neu erzeugt: "violins," mit kurzer Pause, "stopped ." mit hörbarem t.
+
+## Milo Himmel und Hölle, Stimme N
+- Text `stimme_ethan/hoelle_texte.py`, gleicher Aufruf und gleiche Säuberung wie die Reality Show.
+- Ergebnis `geschichten/milo_hoelle_stimme_N.mp3`, 2:36, 0 abgehackte Wortenden, kein Clipping, -13.6 LUFS, Wortrate 1.000.
+- Wortprüfung: gleich klingende Wörter zählen als richtig ("banned" = "band", "Milo's" = "my lows", "bow" = "beau"), ebenso Zahlen als Ziffern und Schreibvarianten ("canceled"). `pruef.py` macht das jetzt auch.
+- "From Mom." klang wie "For Mom": mit Nebenbetonung auf "from" neu erzeugt (Phonem fɹˌʌm).
+- "when hell freezes over.": Rest des Füllworts ("ah") am Ende herausgeschnitten.

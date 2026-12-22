@@ -16,7 +16,7 @@ def merge(hw,ws):
 def rec(a):
     st=_r.create_stream(); st.accept_waveform(16000,np.concatenate([np.zeros(4000,np.float32),a,np.zeros(8000,np.float32)])); _r.decode_stream(st); return st.result.text
 # Gleich klingende Woerter: der LibriSpeech-Erkenner kennt manche moderne Woerter/Namen nicht ('banned' -> 'band')
-HOMO={'band':'banned','flu':'flew','high':'hi','socker':'soccer','mylo':'milo','mylow':'milo','my low':'milo','my lows':'milos','mylos':'milos','my los':'milos','mylo s':'milos'}
+HOMO={'band':'banned','flu':'flew','high':'hi','socker':'soccer','mylo':'milo','mylow':'milo','my low':'milo','my lows':'milos','mylos':'milos','my los':'milos','mylo s':'milos','canceled':'cancelled','mum':'mom','mamm':'mom','beau':'bow','your':'youre'}
 def homo(hw,ws):
     h=' '+' '.join(hw)+' '
     for a,b in HOMO.items():
