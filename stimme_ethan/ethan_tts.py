@@ -89,7 +89,8 @@ def cpps(a,sr):
 def check(a,sr,text):
     fr,db=db5(a,sr); nz=np.where(db>-60)[0]; air=len(a)/sr-(nz[-1]+1)*fr/sr; endlvl=db[-3:].max()
     t=asr(a,sr); e,g=words(text),words(t); g=strict.homo(g,set(e))   # 'Band forever' = 'Banned forever'
-    missing=[x for x in e if x not in g]; m=difflib.SequenceMatcher(None,''.join(e),''.join(g)).ratio()
+    gj=set(g)|{g[i]+g[i+1] for i in range(len(g)-1)}   # Getrennt/zusammen geschrieben zaehlt gleich ('uninvent' = 'un invent')
+    missing=[x for i,x in enumerate(e) if x not in gj and not (i+1<len(e) and e[i]+e[i+1] in gj) and not (i>0 and e[i-1]+e[i] in gj)]; m=difflib.SequenceMatcher(None,''.join(e),''.join(g)).ratio()
     sm_,smiss,_=strict.score_a(a,sr,text)   # strenger Erkenner: verschluckte Woerter/Endungen
     missing+=smiss
     good=sm_>=0.99 and not missing and endlvl<=-55 and air>=0.02 and m>=0.9 and len(''.join(g))<=len(''.join(e))+3

@@ -16,7 +16,9 @@ def merge(hw,ws):
 def rec(a):
     st=_r.create_stream(); st.accept_waveform(16000,np.concatenate([np.zeros(4000,np.float32),a,np.zeros(8000,np.float32)])); _r.decode_stream(st); return st.result.text
 # Gleich klingende Woerter: der LibriSpeech-Erkenner kennt manche moderne Woerter/Namen nicht ('banned' -> 'band')
-HOMO={'band':'banned','flu':'flew','high':'hi','socker':'soccer','mylo':'milo','mylow':'milo','my low':'milo','my lows':'milos','mylos':'milos','my los':'milos','mylo s':'milos','canceled':'cancelled','mum':'mom','mamm':'mom','beau':'bow','your':'youre'}
+HOMO={'band':'banned','flu':'flew','high':'hi','socker':'soccer','mylo':'milo','mylow':'milo','my low':'milo','my lows':'milos','mylos':'milos','my los':'milos','mylo s':'milos','canceled':'cancelled','mum':'mom','mamm':'mom','beau':'bow','your':'youre','fin':'finn','proof':'poof','puff':'poof','dood':'dude','dooed':'dude'}
+# Woerter, die der LibriSpeech-Erkenner nicht schreiben kann ('pizza' -> 'piza'): hier prueft nur Whisper
+SKIP={'pizza','poof'}
 def homo(hw,ws):
     h=' '+' '.join(hw)+' '
     for a,b in HOMO.items():
@@ -24,10 +26,13 @@ def homo(hw,ws):
     return h.split()
 def score(p,text):
     h=rec(load(p)); w=words(text); hw=homo(merge(words(h),set(w)),set(w))
-    sm=difflib.SequenceMatcher(None,w,hw); miss=[]
+    pairs={w[i]+w[i+1]:[w[i],w[i+1]] for i in range(len(w)-1)}   # 'uninvent' gehoert = 'un-invent' erwartet
+    hw=[y for x in hw for y in (pairs[x] if x in pairs and x not in set(w) else [x])]
+    sm=difflib.SequenceMatcher(None,w,hw); miss=[]; ok=0
     for op,i1,i2,j1,j2 in sm.get_opcodes():
+        if op=='replace' and all(x in SKIP for x in w[i1:i2]): ok+=i2-i1; continue
         if op!='equal': miss.append(' '.join(w[i1:i2])+'>'+' '.join(hw[j1:j2]))
-    m=sum(b.size for b in sm.get_matching_blocks())/len(w)
+    m=(sum(b.size for b in sm.get_matching_blocks())+ok)/len(w)
     return m,miss,h
 def score_a(a,sr,text):
     import tempfile, soundfile as sf

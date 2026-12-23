@@ -22,6 +22,7 @@ for i,(a,txt) in enumerate(Z):
     seg=f[int(T[i]*sr):int(T[i+1]*sr)]
     st=ASR.create_stream(); st.accept_waveform(sr,seg); ASR.decode_stream(st); h=st.result.text.strip()
     w=norm(txt); hw=set(strict.homo(norm(h),set(w)));   # 'Band forever' = 'Banned forever'
-    miss=[x for x in w if x not in hw]; tot+=len(w); bad+=len(miss)
+    hl=strict.homo(norm(h),set(w)); hw|={hl[i]+hl[i+1] for i in range(len(hl)-1)}
+    miss=[x for i,x in enumerate(w) if x not in hw and not (i+1<len(w) and w[i]+w[i+1] in hw) and not (i>0 and w[i-1]+w[i] in hw)]; tot+=len(w); bad+=len(miss)
     if miss: print(i,miss,'|',h)
 print('Wortrate %.3f'%(1-bad/tot))
