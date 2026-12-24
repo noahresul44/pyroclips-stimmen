@@ -22,7 +22,7 @@ K=Kokoro('m/kokoro-v1.0.onnx','m/voices-v1.0.bin')
 VOC={l.split('\t')[0] for l in open(ZV+'tokens.txt',encoding='utf8').read().split('\n') if '\t' in l}
 TTS=s.OfflineTts(s.OfflineTtsConfig(model=s.OfflineTtsModelConfig(zipvoice=s.OfflineTtsZipvoiceModelConfig(tokens=ZV+'tokens.txt',encoder=ZV+'text_encoder.onnx',decoder=ZV+'fm_decoder.onnx',vocoder='zv/vocos_24khz.onnx',guidance_scale=GS),num_threads=4)))
 P,PSR=sf.read(PROMPT+'.wav',dtype='float32'); PT=open(PROMPT+'.txt').read().strip()
-PHFIX=[('ɔnðə','ɔn ðə'),('fˈæʃən','fˈæːʃən'),('nˈoʊʌ,','nˈoʊwə,'),('stˈeɪdʒɪhˌændz','stˈeɪdʒhˌændz'),('bˈʌʔnz','bˈʌtənz'),('mˈɪʔnz','mˈɪtənz')]  # 'Noah,' kam sonst als 'No,'  # 'Fashion' kam sonst immer als 'Fash' heraus
+PHFIX=[('ɔnðə','ɔn ðə'),('fˈæʃən','fˈæːʃən'),('nˈoʊʌ,','nˈoʊwə,'),('stˈeɪdʒɪhˌændz','stˈeɪdʒhˌændz'),('bˈʌʔnz','bˈʌtənz'),('mˈɪʔnz','mˈɪtənz'),('dʒˈʌst tə sˈiː','dʒˈʌst tʊ sˈiː')]  # 'Noah,' kam sonst als 'No,'  # 'Fashion' kam sonst immer als 'Fash' heraus
 def ph(t):
     x=K.tokenizer.phonemize(t,'en-us')
     for a,b in PHFIX: x=x.replace(a,b)

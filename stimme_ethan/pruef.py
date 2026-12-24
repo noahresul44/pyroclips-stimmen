@@ -17,9 +17,22 @@ def num(t):
     t=re.sub(r'(\d),(\d{3})',r'\1\2',t).replace('%',' percent')
     return re.sub(r'\d+',lambda m:n2w(int(m.group())) if len(m.group())<7 else m.group(),t)
 norm=lambda x:re.sub(r"[^a-z ]"," ",num(x).lower().replace('-',' ').replace("'",'').replace('’','')).split()
+def grenze(t):
+    # Abschnittsgrenze in die Mitte der Pause legen, die t am naechsten liegt (zeiten.txt verschiebt sich durch die Nachbearbeitung leicht)
+    fr=int(.01*sr); lo=max(0,int((t-.5)*sr)); hi=min(len(f),int((t+.5)*sr))
+    db=np.array([20*np.log10(np.sqrt((f[j:j+fr]**2).mean())+1e-9) for j in range(lo,hi-fr,fr)]); still=db<-50; runs=[]; j=0
+    while j<len(still):
+        if still[j]:
+            k=j
+            while k<len(still) and still[k]: k+=1
+            if k-j>=6: runs.append((lo+(j+k)//2*fr)/sr)
+            j=k
+        else: j+=1
+    return min(runs,key=lambda c:abs(c-t)) if runs else t
+B=[grenze(t) for t in T[:-1]]+[T[-1]]
 bad=0;tot=0
 for i,(a,txt) in enumerate(Z):
-    seg=f[int(T[i]*sr):int(T[i+1]*sr)]
+    seg=np.concatenate([np.zeros(int(.5*sr),np.float32),f[int(B[i]*sr):int(B[i+1]*sr)],np.zeros(int(1.0*sr),np.float32)])   # Stille-Polster wie bei der Take-Pruefung
     st=ASR.create_stream(); st.accept_waveform(sr,seg); ASR.decode_stream(st); h=st.result.text.strip()
     w=norm(txt); hw=set(strict.homo(norm(h),set(w)));   # 'Band forever' = 'Banned forever'
     hl=strict.homo(norm(h),set(w)); hw|={hl[i]+hl[i+1] for i in range(len(hl)-1)}

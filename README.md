@@ -137,3 +137,11 @@ Ergebnis: Ähnlichkeit 0,91, F0 148 Hz, -19,4 LUFS, True Peak -2,9 dBTP, kein Cl
 - Wortprüfung: gleich klingende Wörter zählen als richtig ("banned" = "band", "Milo's" = "my lows", "bow" = "beau"), ebenso Zahlen als Ziffern und Schreibvarianten ("canceled"). `pruef.py` macht das jetzt auch.
 - "From Mom." klang wie "For Mom": mit Nebenbetonung auf "from" neu erzeugt (Phonem fɹˌʌm).
 - "when hell freezes over.": Rest des Füllworts ("ah") am Ende herausgeschnitten.
+
+## Milo wählt sein Talent, Stimme N
+- Text `stimme_ethan/talent_waehlen_texte.py` (33 Abschnitte), gleicher Aufruf und gleiche Säuberung wie die Reality Show.
+- Ergebnis `geschichten/milo_talent_waehlen_stimme_N.mp3`, 1:51, 0 abgehackte Wortenden, kein Clipping, -13.5 LUFS, Wortrate 1.000.
+- "Chase got winning" und "At two, Winning": "winning" am Phrasenende kam hauchig (CPPS unter 3). Mit Komma statt Punkt neu erzeugt, CPPS 4,0 und 3,9.
+- "Behind Milo stood Emma": eine Regie-Pause nach "stood" landete mitten im Wort (zwischen s und t), daraus wurde "Milo's Dutema". Keine Regie-Pause nach Wörtern, deren Endkonsonant in einen Vokal übergeht.
+- `pruef.py` schneidet die Abschnitte jetzt in der Mitte der nächsten Pause und polstert sie mit Stille wie die Take-Prüfung. Vorher fielen Wortenden an den Schnittkanten fälschlich durch ("airports" als "airport").
+- Neue Schreibvarianten für den strengen Erkenner: yodling/yodelling = yodeling, lie in = lion, chase his = Chase's. "to see" wird mit vollem Vokal gesprochen (Phonem tʊ), sonst klingt es wie "as he".
