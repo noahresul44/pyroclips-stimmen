@@ -145,3 +145,11 @@ Ergebnis: Ähnlichkeit 0,91, F0 148 Hz, -19,4 LUFS, True Peak -2,9 dBTP, kein Cl
 - "Behind Milo stood Emma": eine Regie-Pause nach "stood" landete mitten im Wort (zwischen s und t), daraus wurde "Milo's Dutema". Keine Regie-Pause nach Wörtern, deren Endkonsonant in einen Vokal übergeht.
 - `pruef.py` schneidet die Abschnitte jetzt in der Mitte der nächsten Pause und polstert sie mit Stille wie die Take-Prüfung. Vorher fielen Wortenden an den Schnittkanten fälschlich durch ("airports" als "airport").
 - Neue Schreibvarianten für den strengen Erkenner: yodling/yodelling = yodeling, lie in = lion, chase his = Chase's. "to see" wird mit vollem Vokal gesprochen (Phonem tʊ), sonst klingt es wie "as he".
+
+## Milo bricht jeden Fluch, Stimme N
+- Text `stimme_ethan/fluch_texte.py` (35 Abschnitte), gleicher Aufruf und gleiche Säuberung wie die Reality Show.
+- Ergebnis `geschichten/milo_fluch_stimme_N.mp3`, 1:52, 0 abgehackte Wortenden, kein Clipping, -13.6 LUFS, Wortrate 1.000.
+- Aussprache korrigiert: "bagpiper" las der Phonemizer als "bag-pipper" (jetzt bˈæɡpˌaɪpɚ). "We'll get" mit Nebenbetonung (wˌiːl), sonst klang es wie "will". "Good as new" mit vollem "as" (ˌæz), sonst klang es wie "is".
+- "Good as new": Rest des Füllworts ("and") am Take-Ende, ersetzt durch die neue Variante.
+- Nach "Crack." und "Nothing." machte das Modell keine Pause, und die Regie konnte keine einfügen (Laute gehen ineinander). "Crack..." mit Auslassungspunkten neu erzeugt. Bei "Nothing." die Pause von Hand an der leisesten Stelle zwischen ng und h eingesetzt; mit Auslassungspunkten sprach das Modell "Nothing, a hi".
+- Neue Schreibvarianten für den strengen Erkenner: dornobs = doorknobs, bys = buys, glew = glue, padded = patted, U S B = USB. Bei "Milo" + Konsonant (milotted, milocked) hört er den Namen nicht, dort prüft Whisper die Wörter.
